@@ -1,0 +1,19 @@
+name: "audio_energy 1-lane 50 MHz build"
+date: 2026-12-03
+design: "audio_energy_1lane"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["build", "1lane", "generated", "audio_energy"]
+metrics:
+  lut: 1017
+  ff: 1803
+  bram: 0
+  dsp: 1
+  fmax_mhz: 90.0
+  wns_ns: 8.893
+  tns_ns: 0.0
+  whs_ns: 0.032
+  power_w: 0.108
+notes: |
+  Vivado 2025.2 구현 완료 (목표 클럭 50 MHz).
+  DRC Error 0건, Critical Warning 0건, Warning 10건. audio_energy XSim 시뮬레이션 1/2/4레인 총 360벡터 통과.
