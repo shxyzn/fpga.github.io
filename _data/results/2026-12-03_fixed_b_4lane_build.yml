@@ -1,0 +1,19 @@
+name: "Fixed B 4-lane 50 MHz build"
+date: 2026-12-03
+design: "fixed_b_4lane"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["build", "4lane", "fixed"]
+metrics:
+  lut: 1212
+  ff: 1816
+  bram: 0
+  dsp: 0
+  fmax_mhz: 84.5
+  wns_ns: 8.162
+  tns_ns: 0.0
+  whs_ns: 0.070
+  power_w: 0.112
+notes: |
+  Vivado 2025.2 구현 완료 (목표 클럭 50 MHz).
+  DRC Error 0건, Critical Warning 0건, Warning 5건. 고정 A/B XSim 시뮬레이션 418개 통과.
