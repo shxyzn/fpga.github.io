@@ -1,0 +1,17 @@
+name: "audio_energy switch benchmark (257 items)"
+date: 2026-12-09
+design: "audio_energy_switch"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["board", "generated", "stage_d"]
+metrics:
+  input_items: 257
+  verified_trials: 50
+  cpu_us: 154.75
+  total_preload_b_s: 0.3443
+  total_keep_a_s: 1.3633
+  total_forced_ab_s: 4.5365
+  total_adaptive_s: 1.3544
+notes: |
+  생성된 audio_energy 1·4레인 이미지 실물 VIO 측정(FPGA 40회 + CPU 10회 = 50회 정답 일치, 보정 6회 별도).
+  적응형 10/10 1레인 유지 선택(예측 경계 약 843.4개). CPU 154.75µs 대비 B 사전 로드(4레인) 0.3443초(동일 Vivado 세션 VIO 입력·응답 검증 포함).
