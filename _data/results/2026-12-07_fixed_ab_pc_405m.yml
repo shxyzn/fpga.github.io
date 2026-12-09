@@ -1,0 +1,18 @@
+name: "Fixed A/B PC controller (405.8M items)"
+date: 2026-12-07
+design: "fixed_ab"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["board", "pc", "crossing"]
+metrics:
+  input_items: 405801340
+  verified_trials: 50
+  decision_p50_s: 0.000012
+  total_keep_a_s: 9.1777
+  total_immediate_b_s: 6.8689
+  total_forced_ab_s: 7.1180
+  total_adaptive_s: 7.1294
+  total_preload_b_s: 3.1590
+notes: |
+  UNO Q와 동일 시드 10쌍 비교(5전략 × 10회 = 50회 정답 일치).
+  적응형 − A 유지 p50 차이 -2.0382초(적응형 10/10 B 전환 선택).
