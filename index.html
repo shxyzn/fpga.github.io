@@ -79,12 +79,13 @@ layout: null
   header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
   .sub { color: var(--text-secondary); margin: 0; }
-  button, select, input {
+  button, select, input, .nav-btn {
     font: inherit; color: var(--text-primary); background: var(--surface-1);
     border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
   }
-  button { cursor: pointer; }
-  button:hover, select:hover { background: var(--hover-wash); }
+  button, .nav-btn { cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, select:hover, .nav-btn:hover { background: var(--hover-wash); }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   :focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
@@ -157,7 +158,10 @@ layout: null
       <h1>{{ site.title }}</h1>
       <p class="sub">{{ site.description }} · <span id="updated">불러오는 중…</span></p>
     </div>
-    <button id="theme" type="button" aria-label="테마 전환">테마: 자동</button>
+    <div class="header-actions">
+      <a class="nav-btn" href="./guide/">실험 공부 가이드 (AI 연구자용)</a>
+      <button id="theme" type="button" aria-label="테마 전환">테마: 자동</button>
+    </div>
   </header>
 
   <section class="tiles" aria-label="요약">

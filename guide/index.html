@@ -1,0 +1,1066 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 연구자를 위한 FPGA 실험 가이드 · {{ site.title }}</title>
+<meta name="description" content="FPGA 배경지식이 없는 AI·APO 연구자를 위한 Mizar-Z7020 × UNO Q 실험 원리, 지표 해석, 성능 판정 기준 가이드">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --surface-2: #f3f5f8;
+    --text-primary: #191919;
+    --text-secondary: #5c5c5c;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --hover-wash: rgba(11,11,11,0.04);
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00a888;
+    --series-4: #7c3aed;
+    --series-other: #888888;
+    --good: #0aac23;
+    --warning: #d97706;
+    --critical: #dc3c3d;
+    --good-bg: rgba(10,172,35,0.09);
+    --warn-bg: rgba(217,119,6,0.10);
+    --crit-bg: rgba(220,60,61,0.09);
+    --info-bg: rgba(37,125,224,0.08);
+    --good-text: #006c10;
+    --critical-text: #b42324;
+    --warning-text: #8a5a00;
+    --font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #161616;
+      --surface-2: #1f2228;
+      --text-primary: #efefef;
+      --text-secondary: #a0a0a0;
+      --grid: #2d2d2d;
+      --axis: #474747;
+      --border: rgba(255,255,255,0.11);
+      --hover-wash: rgba(255,255,255,0.05);
+      --series-1: #4da3ff;
+      --series-2: #ff8243;
+      --series-3: #10c4a0;
+      --series-4: #a78bfa;
+      --good-bg: rgba(83,197,86,0.14);
+      --warn-bg: rgba(251,179,21,0.14);
+      --crit-bg: rgba(235,98,99,0.14);
+      --info-bg: rgba(77,163,255,0.13);
+      --good-text: #53c556;
+      --critical-text: #ff7b7b;
+      --warning-text: #fbb315;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #161616;
+    --surface-2: #1f2228;
+    --text-primary: #efefef;
+    --text-secondary: #a0a0a0;
+    --grid: #2d2d2d;
+    --axis: #474747;
+    --border: rgba(255,255,255,0.11);
+    --hover-wash: rgba(255,255,255,0.05);
+    --series-1: #4da3ff;
+    --series-2: #ff8243;
+    --series-3: #10c4a0;
+    --series-4: #a78bfa;
+    --good-bg: rgba(83,197,86,0.14);
+    --warn-bg: rgba(251,179,21,0.14);
+    --crit-bg: rgba(235,98,99,0.14);
+    --info-bg: rgba(77,163,255,0.13);
+    --good-text: #53c556;
+    --critical-text: #ff7b7b;
+    --warning-text: #fbb315;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 15px/1.68 var(--font);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 22px 72px; }
+  header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  h1 { font-size: 24px; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 15.5px; margin: 18px 0 8px; font-weight: 650; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0; font-size: 14px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button, .btn, input[type=search] {
+    font: inherit; font-size: 13.5px; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button, .btn { cursor: pointer; }
+  button:hover, .btn:hover { background: var(--hover-wash); }
+  .btn.primary { background: var(--series-1); color: #fff; border-color: transparent; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); background: var(--series-1); }
+
+  .toc {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 22px; position: sticky; top: 10px; z-index: 20;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .toc a {
+    color: var(--text-secondary); text-decoration: none; font-size: 13px; font-weight: 550;
+    padding: 4px 9px; border-radius: 6px;
+  }
+  .toc a:hover { background: var(--hover-wash); color: var(--text-primary); }
+
+  section.card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 26px; margin-bottom: 20px; scroll-margin-top: 72px;
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650;
+    padding: 2px 8px; border-radius: 999px; vertical-align: middle;
+  }
+  .pill.good { background: var(--good-bg); color: var(--good-text); }
+  .pill.warn { background: var(--warn-bg); color: var(--warning-text); }
+  .pill.crit { background: var(--crit-bg); color: var(--critical-text); }
+  .pill.info { background: var(--info-bg); color: var(--series-1); }
+
+  .callout {
+    border-radius: 10px; padding: 14px 16px; margin: 14px 0;
+    border: 1px solid var(--border); background: var(--surface-2); font-size: 14px;
+  }
+  .callout.info { background: var(--info-bg); border-color: rgba(37,125,224,0.25); }
+  .callout.good { background: var(--good-bg); border-color: rgba(10,172,35,0.25); }
+  .callout.warn { background: var(--warn-bg); border-color: rgba(217,119,6,0.28); }
+  .callout strong.head { display: block; margin-bottom: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 12px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 12px 0; }
+  .mini-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+  }
+  .mini-card .k { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600; }
+  .mini-card .v { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  .mini-card .d { font-size: 13px; color: var(--text-secondary); margin: 0; }
+
+  .scroller { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 650; background: var(--surface-2); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code {
+    font-family: var(--mono); font-size: 12.5px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .formula {
+    font-family: var(--mono); font-size: 14px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px;
+    margin: 12px 0; overflow-x: auto; line-height: 1.7;
+  }
+
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-track { width: 80px; height: 7px; border-radius: 99px; background: var(--grid); overflow: hidden; flex: none; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--series-1); }
+
+  /* Simulator */
+  .sim-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-top: 14px;
+  }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .presets button { font-size: 12.5px; padding: 5px 10px; }
+  .presets button.active { background: var(--series-1); color: #fff; border-color: transparent; font-weight: 600; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ctrl input[type=range] { width: 100%; accent-color: var(--series-1); cursor: pointer; }
+  .ctrl .hint { font-size: 11.5px; color: var(--text-secondary); }
+  .sim-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .sim-kpi .box { background: var(--surface-1); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+  .sim-kpi .box .lbl { font-size: 12px; color: var(--text-secondary); }
+  .sim-kpi .box .val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .svg-frame { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; }
+  .svg-frame svg { display: block; width: 100%; height: auto; }
+  .tick { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  .glossary-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .glossary-bar input[type=search] { min-width: 240px; }
+
+  ul.clean { margin: 6px 0 12px; padding-left: 20px; }
+  ul.clean li { margin-bottom: 6px; }
+
+  footer { margin-top: 32px; color: var(--text-secondary); font-size: 12.5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>AI·APO 연구자를 위한 FPGA 실험 완벽 가이드</h1>
+      <p class="sub">Mizar-Z7020 × Arduino UNO Q 실험 원리 · 대시보드 지표 해독 · "성능이 좋아졌다" 판정 기준 <span id="live-badge" class="pill info" style="margin-left:6px">현재 기록 확인 중…</span></p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="../">← 대시보드로 돌아가기</a>
+      <button id="theme" type="button" aria-label="테마 전환">테마: 자동</button>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#tldr">0. 30초 요약</a>
+    <a href="#analogy">1. AI/APO → FPGA 번역</a>
+    <a href="#arch">2. 실험 구조</a>
+    <a href="#metrics">3. 대시보드 지표 해독</a>
+    <a href="#judge">4. 성능 판정 & 시뮬레이터</a>
+    <a href="#roadmap">5. 앞으로의 목표치</a>
+    <a href="#glossary">6. 용어 사전</a>
+  </nav>
+
+  <!-- 0. TL;DR -->
+  <section class="card" id="tldr">
+    <h2>0. 30초 요약 — 우리가 하고 있는 실험이 정확히 뭔가요?</h2>
+    <p>
+      이 프로젝트의 궁극적인 목표는 <strong>“작업을 보고 자기 하드웨어 회로를 스스로 설계·교체하는 컴퓨터”</strong>입니다.
+      AI/APO(Automatic Prompt Optimization) 연구자 입장에서 보면, <strong>“프롬프트나 모델을 최적화하는 탐색·로딩 비용을 들일 가치가 있는지 계산해서, 작업량이 작으면 그냥 기본값으로 끝내고 크면 더 빠른 버전으로 갈아타는 문제”</strong>와 본질적으로 똑같습니다.
+    </p>
+    <div class="grid-3">
+      <div class="mini-card">
+        <div class="k">핵심 트랙 1 · 고정 A/B 런타임 전환</div>
+        <div class="v">1-lane → 4-lane</div>
+        <p class="d">작업을 가벼운 1배속 회로(A)로 시작하고, 첫 블록 후 남은 양을 보고 <strong>3.72초를 써서 4배속 회로(B)로 갈아탈지</strong> 결정합니다.</p>
+      </div>
+      <div class="mini-card">
+        <div class="k">핵심 트랙 2 · 작업 기반 회로 생성 (v4)</div>
+        <div class="v">하드웨어판 APO</div>
+        <p class="d">입출력 예시만 보고 연산식을 추론해 Verilog 회로를 자동 생성하고, <strong>CPU vs 캐시 회로 vs 새 빌드</strong> 중 가장 싼 경로를 고릅니다.</p>
+      </div>
+      <div class="mini-card">
+        <div class="k">지금까지 검증된 핵심 발견</div>
+        <div class="v">4.11초 → 0.09초</div>
+        <p class="d">외부 제어기(UNO Q)의 SSH 연결 유지로 판단 지연을 <strong>45배 단축</strong>해, 4.06억 입력에서 A 유지 대비 <strong>-1.96초 순이득</strong>을 실측했습니다.</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <strong class="head">💡 이 페이지에서 가장 먼저 가져가야 할 감각</strong>
+      FPGA 실험은 <strong>① 회로 자체의 품질(면적·타이밍·전력)</strong>과 <strong>② 실제 보드에서 시스템을 돌렸을 때의 종단간 시간(연산 + 교체 + 판단 + 통신)</strong> 두 층으로 나누어 봅니다.
+      대시보드에 <code>lut, fmax_mhz, wns_ns</code>가 찍힌 12/3 기록이 ①번이고, <code>total_keep_a_s, total_adaptive_s</code>가 찍힌 12/7·12/9 기록이 ②번입니다.
+    </div>
+  </section>
+
+  <!-- 1. AI/APO Analogy -->
+  <section class="card" id="analogy">
+    <h2>1. AI·APO 연구자를 위한 FPGA 1:1 번역</h2>
+    <p>
+      CPU·GPU는 <strong>회로(배선)가 공장에서 고정</strong>되어 있고 그 위에서 명령어(소프트웨어)를 실행합니다.
+      반면 <strong>FPGA(Field-Programmable Gate Array)</strong>는 칩 내부에 수많은 레고 블록(논리 소자·곱셈기·메모리)이 깔려 있고, 우리가 <strong>회로 설계도(비트스트림 <code>.bit</code>)를 보낼 때마다 칩 안의 물리적 배선 자체를 새로 조립</strong>합니다.
+    </p>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>CPU</th>
+            <th>GPU</th>
+            <th>FPGA (우리 보드: Zynq-7020)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>비유</strong></td>
+            <td>만능 셰프 1명 (순차 처리)</td>
+            <td>행렬 곱셈 전용 대형 공장</td>
+            <td>작업마다 기계를 새로 조립하는 레고 공장</td>
+          </tr>
+          <tr>
+            <td><strong>실행 대상</strong></td>
+            <td>컴파일된 기계어 명령</td>
+            <td>CUDA 커널 (고정된 Tensor Core 활용)</td>
+            <td>물리적 회로 설계도(<code>.bit</code> 비트스트림)</td>
+          </tr>
+          <tr>
+            <td><strong>준비 비용</strong></td>
+            <td>거의 0초 (바로 실행)</td>
+            <td>모델 로딩 수 초</td>
+            <td>회로 빌드 수~수십 분 + 칩에 굽기(JTAG) <strong>3.72초</strong></td>
+          </tr>
+          <tr>
+            <td><strong>강점</strong></td>
+            <td>작은 입력, 복잡한 분기, 즉시 응답</td>
+            <td>거대한 행렬 연산(Batch)</td>
+            <td>초저전력(<strong>0.11W</strong>), 맞춤형 파이프라인, 일정한 지연</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>AI · APO 개념과 이 실험의 1:1 대응표</h3>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>이 FPGA 실험의 개념</th>
+            <th>AI / CV / NLP / APO에서의 대응 개념</th>
+            <th>왜 중요한가?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Vivado 빌드</strong> (합성·배치·배선)</td>
+            <td>모델 Fine-tuning 또는 <strong>APO 프롬프트 탐색</strong></td>
+            <td>한 번 만드는 데 몇 분~수십 분이 들지만, 일단 만들면 파일(<code>.bit</code>)로 캐시해 재사용 가능</td>
+          </tr>
+          <tr>
+            <td><strong>JTAG 전체 재구성</strong> (<code>switch_s ≈ 3.72s</code>)</td>
+            <td>VRAM에서 기존 모델을 내리고 <strong>새 모델 체크포인트 풀 로딩</strong></td>
+            <td>작업 도중 회로를 갈아타는 데 드는 고정 비용(Overhead). 이 시간을 아낄 만큼 남은 데이터가 많아야 이득</td>
+          </tr>
+          <tr>
+            <td><strong>부분 재구성 (DFX, 향후 과제)</strong></td>
+            <td>Base 모델은 두고 <strong>LoRA 어댑터만 스왑</strong></td>
+            <td>칩 전체 대신 연산 블록만 바꿔 교체 시간을 3.72초 → 수십~수백 ms로 줄이는 핵심 기술</td>
+          </tr>
+          <tr>
+            <td><strong>1-lane(A) vs 4-lane(B)</strong></td>
+            <td><code>batch_size=1</code> vs <code>batch_size=4</code> 병렬 추론</td>
+            <td>같은 50 MHz 클럭에서 1클럭당 입력 1개 처리(5천만 개/초) vs 4개 동시 처리(2억 개/초, 4배속)</td>
+          </tr>
+          <tr>
+            <td><strong>작업 기반 식 추론 (<code>infer.py</code>)</strong></td>
+            <td><strong>APO / Few-shot Program Induction</strong></td>
+            <td>입출력 정답 예시 3개만 보고 숨겨진 연산식(<code>delta→square→gt(8)</code>)을 스스로 찾아 검증</td>
+          </tr>
+          <tr>
+            <td><strong>적응형 제어기 (PC / UNO Q)</strong></td>
+            <td><strong>라우터(Model Router) / Bandit Policy</strong></td>
+            <td>남은 작업량과 전환 비용을 보고 "A 유지 vs B 교체"를 동적으로 결정. 판단 시간(<code>D</code>)이 길면 손해!</td>
+          </tr>
+          <tr>
+            <td><strong>VIO 통신 vs AXI/DMA(향후)</strong></td>
+            <td>Python 디버그 콘솔로 한 숫자씩 보내기 vs <strong>PCIe/NVLink 배치 전송</strong></td>
+            <td>지금 생성 회로(17/257개)가 CPU보다 느린 결정적 이유. VIO는 검증용 디버그 케이블이지 고속 버스가 아님</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. System Architecture -->
+  <section class="card" id="arch">
+    <h2>2. 우리 실험 구조 한눈에 보기</h2>
+    <p>
+      장비는 총 3대입니다. <strong>Mizar-Z7020과 UNO Q 사이에는 직접 연결된 전선(GPIO)이 없습니다.</strong>
+      전용 PC가 오케스트레이터 역할을 맡아 한쪽으로는 USB-JTAG으로 FPGA를 제어하고, 다른 쪽으로는 Wi-Fi SSH로 UNO Q에게 "회로 바꿀까 말까?" 판단만 물어봅니다.
+    </p>
+
+    <div class="svg-frame" role="img" aria-label="전용 PC, Mizar-Z7020 FPGA, Arduino UNO Q 간 실험 구조도">
+      <svg viewBox="0 0 880 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--series-1)"/>
+          </marker>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--series-2)"/>
+          </marker>
+        </defs>
+
+        <!-- UNO Q Box -->
+        <rect x="18" y="34" width="218" height="206" rx="12" fill="var(--surface-2)" stroke="var(--series-2)" stroke-width="1.8"/>
+        <text x="127" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text-primary)">Arduino UNO Q</text>
+        <text x="127" y="81" text-anchor="middle" font-size="11.5" fill="var(--series-2)" font-weight="600">외부 판단 제어기 (Linux)</text>
+        <line x1="34" y1="94" x2="220" y2="94" stroke="var(--grid)"/>
+        <text x="34" y="116" font-size="12" fill="var(--text-secondary)">• 현재: 규칙 정책 (policy.py)</text>
+        <text x="34" y="137" font-size="12" fill="var(--text-secondary)">• 향후: 로컬 LLM (127.0.0.1:8080)</text>
+        <text x="34" y="158" font-size="12" fill="var(--text-secondary)">• 입력: 남은량·처리율·교체비</text>
+        <text x="34" y="179" font-size="12" fill="var(--text-secondary)">• 출력: "A 유지" 또는 "B 교체"</text>
+        <rect x="34" y="196" width="186" height="30" rx="6" fill="var(--warn-bg)"/>
+        <text x="127" y="215" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--warning-text)">판단 지연: 4.11s → 0.09s</text>
+
+        <!-- PC Box -->
+        <rect x="326" y="22" width="228" height="230" rx="12" fill="var(--surface-2)" stroke="var(--series-1)" stroke-width="2"/>
+        <text x="440" y="50" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--text-primary)">전용 PC (Windows)</text>
+        <text x="440" y="69" text-anchor="middle" font-size="11.5" fill="var(--series-1)" font-weight="600">실험 총괄 오케스트레이터</text>
+        <line x1="342" y1="82" x2="538" y2="82" stroke="var(--grid)"/>
+        <text x="342" y="104" font-size="12" fill="var(--text-secondary)">• Python/C++ 정답(Ground Truth)</text>
+        <text x="342" y="125" font-size="12" fill="var(--text-secondary)">• Vivado 2025.2 빌드 &amp; XSim</text>
+        <text x="342" y="146" font-size="12" fill="var(--text-secondary)">• 블록 상태(인덱스·누적합) 보관</text>
+        <text x="342" y="167" font-size="12" fill="var(--text-secondary)">• 교체 시 체크포인트 이어달리기</text>
+        <text x="342" y="188" font-size="12" fill="var(--text-secondary)">• 실패 시 CPU 자동 폴백 복구</text>
+        <rect x="342" y="206" width="196" height="30" rx="6" fill="var(--info-bg)"/>
+        <text x="440" y="225" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--series-1)">PC 규칙 판단: 0.000012초</text>
+
+        <!-- Mizar Box -->
+        <rect x="644" y="34" width="218" height="206" rx="12" fill="var(--surface-2)" stroke="var(--series-3)" stroke-width="1.8"/>
+        <text x="753" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text-primary)">Mizar-Z7020 (FPGA)</text>
+        <text x="753" y="81" text-anchor="middle" font-size="11.5" fill="var(--series-3)" font-weight="600">XC7Z020 PL · 50 MHz 클럭</text>
+        <line x1="660" y1="94" x2="846" y2="94" stroke="var(--grid)"/>
+        <text x="660" y="116" font-size="12" fill="var(--text-secondary)">• 회로 A (1-lane): 5천만 개/초</text>
+        <text x="660" y="137" font-size="12" fill="var(--text-secondary)">• 회로 B (4-lane): 2억 개/초</text>
+        <text x="660" y="158" font-size="12" fill="var(--text-secondary)">• 생성 회로: audio_energy 1·4L</text>
+        <text x="660" y="179" font-size="12" fill="var(--text-secondary)">• 칩 사용률 ~2%, 전력 0.11W</text>
+        <rect x="660" y="196" width="186" height="30" rx="6" fill="var(--good-bg)"/>
+        <text x="753" y="215" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--good-text)">JTAG 회로 교체: ~3.72초</text>
+
+        <!-- Arrows -->
+        <line x1="322" y1="125" x2="240" y2="125" stroke="var(--series-2)" stroke-width="2" marker-end="url(#arr2)" marker-start="url(#arr2)"/>
+        <text x="281" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="var(--series-2)">Wi-Fi SSH</text>
+        <text x="281" y="143" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">판단 요청/응답</text>
+
+        <line x1="558" y1="125" x2="640" y2="125" stroke="var(--series-1)" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+        <text x="599" y="115" text-anchor="middle" font-size="11" font-weight="600" fill="var(--series-1)">USB-JTAG</text>
+        <text x="599" y="143" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">비트스트림 &amp; VIO</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="k">트랙 1 · 고정 A/B 전환 (<code>fixed_ab</code>)</div>
+        <p class="d" style="color:var(--text-primary);margin-bottom:6px"><strong>칩 내부에서 입력을 생성해 순수 연산·전환 속도만 깔끔하게 측정</strong></p>
+        <p class="d">첫 블록(최대 1,677만 개)을 A(1-lane)로 계산 → 중간 상태(누적합·인덱스)를 PC가 저장 → 남은 입력량에 따라 B(4-lane)로 교체해 뒷부분을 이어서 계산 → CPU 정답과 100% 대조.</p>
+      </div>
+      <div class="mini-card">
+        <div class="k">트랙 2 · 자동 생성 회로 (<code>audio_energy_switch</code>)</div>
+        <p class="d" style="color:var(--text-primary);margin-bottom:6px"><strong>"연속 샘플의 차분 → 제곱 → 누적합" 회로를 자동 생성해 실물 검증</strong></p>
+        <p class="d">사람이 Verilog를 직접 짜지 않고 스펙/예시에서 1·4레인 회로를 생성해 굽고, 17개·257개 샘플을 실제 VIO로 보내 CPU·1레인·4레인·강제교체·적응형 시간을 비교.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Metrics Guide -->
+  <section class="card" id="metrics">
+    <h2>3. 대시보드 지표 완전 해독 — “이 숫자가 큰 건가, 좋은 건가?”</h2>
+    <p>
+      대시보드 표에 뜨는 숫자는 크게 <strong>① 하드웨어 빌드 지표(회로 자체의 품질)</strong>와 <strong>② 보드 실행 지표(실제 걸린 시간)</strong> 두 종류입니다.
+    </p>
+
+    <h3>① 하드웨어 빌드 지표 (12/3 Vivado 구현 4건 · 목표 클럭 50 MHz = 주기 20.0 ns)</h3>
+    <p class="sub" style="margin-bottom:10px">
+      기준 칩 <code>xc7z020clg400-1</code>의 전체 용량: <strong>LUT 53,200개 · FF 106,400개 · BRAM 140개 · DSP 220개</strong> (실제 <code>utilization.rpt</code> 기준)
+    </p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>지표 키</th>
+            <th>의미 (AI 연구자 번역)</th>
+            <th>좋은 방향</th>
+            <th>합격 / 판단 기준</th>
+            <th>우리 현재 수치 해석</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>lut</code></td>
+            <td><strong>Look-Up Table</strong><br><span class="sub">논리 연산 블록 (모델 파라미터 수 느낌)</span></td>
+            <td><span class="pill info">작을수록 ↓</span></td>
+            <td>53,200개 중 70~80% 이하면 쾌적</td>
+            <td><strong>1,017 ~ 1,212개 (1.9~2.3%)</strong><br>칩의 98%가 남음. 대부분 VIO 디버그 코어 몫이고 1→4레인 순수 증가는 +194 LUT뿐.</td>
+          </tr>
+          <tr>
+            <td><code>ff</code></td>
+            <td><strong>Flip-Flop (레지스터)</strong><br><span class="sub">클럭마다 값을 잡는 초고속 레지스터</span></td>
+            <td><span class="pill info">작을수록 ↓</span><br><span class="sub">(파이프라인 시 ↑)</span></td>
+            <td>106,400개 대비 여유 확인</td>
+            <td><strong>1,803 ~ 1,816개 (1.7%)</strong><br>매우 여유로움. 향후 Fmax를 높이려 파이프라인을 넣으면 약간 증가함.</td>
+          </tr>
+          <tr>
+            <td><code>dsp</code></td>
+            <td><strong>DSP48E1 곱셈기</strong><br><span class="sub">하드웨어 전용 곱셈/누적기 (Tensor Core!)</span></td>
+            <td><span class="pill info">효율적 활용</span></td>
+            <td>220개 이하</td>
+            <td>고정 A/B <strong>0개</strong>(덧셈만), <code>audio_energy</code> 1레인 <strong>1개</strong> / 4레인 <strong>4개</strong>(제곱 연산이 레인당 1개씩 정확히 매핑).</td>
+          </tr>
+          <tr>
+            <td><code>bram</code></td>
+            <td><strong>Block RAM Tile</strong><br><span class="sub">칩 내부 SRAM (온칩 캐시)</span></td>
+            <td><span class="pill info">작을수록 ↓</span></td>
+            <td>140개 이하</td>
+            <td><strong>0개</strong>. 현재 스트리밍 누적 연산이라 내부 대형 버퍼 불필요.</td>
+          </tr>
+          <tr>
+            <td><code>wns_ns</code></td>
+            <td><strong>Worst Negative Slack</strong><br><span class="sub">클럭 주기(20ns) − 최악 신호 지연</span></td>
+            <td><span class="pill good">클수록 ↑</span><br><span class="pill crit">0 미만 탈락</span></td>
+            <td><strong>≥ 0 ns 필수 (Pass)</strong><br>음수면 신호가 늦어 칩 오동작(Fail)</td>
+            <td><strong>6.320 ~ 13.577 ns</strong> <span class="pill good">매우 우수</span><br>20ns 제한에 실제 경로가 6.4~13.7ns만에 도착해 여유가 넉넉함.</td>
+          </tr>
+          <tr>
+            <td><code>tns_ns</code></td>
+            <td><strong>Total Negative Slack</strong><br><span class="sub">타이밍 위반 경로들의 합</span></td>
+            <td><span class="pill good">0.0 필수</span></td>
+            <td><strong>0.0 ns = 위반 경로 0개</strong></td>
+            <td>4개 빌드 모두 <strong>0.0 ns</strong>.</td>
+          </tr>
+          <tr>
+            <td><code>whs_ns</code></td>
+            <td><strong>Worst Hold Slack</strong><br><span class="sub">신호가 너무 빨리 와서 덮어쓰지 않는 여유</span></td>
+            <td><span class="pill good">≥ 0 필수</span></td>
+            <td><strong>≥ 0 ns 필수</strong> (보통 0.01~0.1ns면 정상)</td>
+            <td><strong>0.014 ~ 0.070 ns</strong> <span class="pill good">통과</span>.</td>
+          </tr>
+          <tr>
+            <td><code>fmax_mhz</code></td>
+            <td><strong>최대 동작 가능 주파수</strong><br><span class="sub"><code>1000 / (20 − WNS)</code></span></td>
+            <td><span class="pill good">클수록 ↑</span></td>
+            <td>목표 클럭(50 MHz) 이상.<br>높을수록 향후 오버클럭 여력 ↑</td>
+            <td><strong>73.1 ~ 155.7 MHz</strong>.<br>4레인(84.5 / 73.1 MHz)이 1레인(155.7 / 90.0 MHz)보다 낮은 건 4개 값을 한 클럭에 합산하는 경로가 길기 때문.</td>
+          </tr>
+          <tr>
+            <td><code>power_w</code></td>
+            <td><strong>Total On-Chip Power</strong><br><span class="sub">칩 소비 전력 (Static + Dynamic)</span></td>
+            <td><span class="pill info">작을수록 ↓</span></td>
+            <td>Zynq-7020 소형 회로 보통 0.1~1.5 W</td>
+            <td><strong>0.108 ~ 0.112 W</strong> (대기 0.103 W + 동작 0.006~0.010 W). GPU(300 W)의 약 1/2700!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="mini-card">
+        <div class="k">4개 빌드 한눈에 비교 (XC7Z020 칩 사용률)</div>
+        <div style="margin-top:8px;font-size:13px">
+          <div style="margin-bottom:8px">
+            <strong>fixed_a (1L)</strong>: LUT 1,018 (1.91%) · Fmax <strong>155.7 MHz</strong> · WNS 13.577 ns
+            <div class="bar-wrap"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:19%;background:var(--series-1)"></div></div><span class="sub">여유 98%</span></div>
+          </div>
+          <div style="margin-bottom:8px">
+            <strong>fixed_b (4L)</strong>: LUT 1,212 (2.28%) · Fmax <strong>84.5 MHz</strong> · WNS 8.162 ns
+            <div class="bar-wrap"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:23%;background:var(--series-1)"></div></div><span class="sub">여유 98%</span></div>
+          </div>
+          <div style="margin-bottom:8px">
+            <strong>audio_energy (1L)</strong>: LUT 1,017 · DSP 1 · Fmax <strong>90.0 MHz</strong>
+            <div class="bar-wrap"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:19%;background:var(--series-3)"></div></div><span class="sub">DSP 0.5%</span></div>
+          </div>
+          <div>
+            <strong>audio_energy (4L)</strong>: LUT 1,143 · DSP 4 · Fmax <strong>73.1 MHz</strong>
+            <div class="bar-wrap"><div class="bar-track" style="width:100%"><div class="bar-fill" style="width:22%;background:var(--series-3)"></div></div><span class="sub">DSP 1.8%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="k">하드웨어 품질은 이미 충분한가?</div>
+        <p class="d" style="color:var(--text-primary);margin-bottom:8px"><strong>네 — 현재 병목은 회로 품질이 아니라 “교체·판단·전송 시간”입니다.</strong></p>
+        <p class="d">4개 회로 모두 DRC Error 0건, Critical Warning 0건, 타이밍 여유 6~13 ns 이상, XSim 수백 케이스 100% 통과입니다. 다만 4레인 Fmax가 73~84 MHz이므로, 나중에 클럭을 100 MHz 이상으로 올리고 싶다면 파이프라인 단을 추가해 WNS를 끌어올리는 실험을 하게 됩니다.</p>
+      </div>
+    </div>
+
+    <h3>② 실물 보드 실행 지표 &amp; 5가지 비교 전략 (12/7 · 12/9 보드 측정 10건)</h3>
+    <p>보드 실험에서는 똑같은 입력과 시드(seed)로 <strong>5가지 전략</strong>을 나란히 돌려 중앙값(p50)을 비교합니다.</p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>대시보드 키</th>
+            <th>전략 / 지표 이름</th>
+            <th>무슨 뜻인가? (AI 평가 역할)</th>
+            <th>어떻게 읽어야 하나?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>total_keep_a_s</code></td>
+            <td><strong>A 유지</strong> (Keep 1-lane)</td>
+            <td>1-lane(A)으로 시작해 교체 없이 끝까지 완주 <span class="pill info">Baseline</span></td>
+            <td>아무것도 안 바꿨을 때의 기준 시간. <strong>적응형이 큰 입력에서 이 숫자를 이겨야 함!</strong></td>
+          </tr>
+          <tr>
+            <td><code>total_preload_b_s</code></td>
+            <td><strong>B 사전 로드</strong> (Warm 4-lane)</td>
+            <td>처음부터 4-lane(B)이 이미 올라가 있음 <span class="pill good">Oracle 상한</span></td>
+            <td>교체 비용(3.72초)이 0인 이상적 상한선. 적응형이 이걸 이길 수는 없음(정상이니 오해 금지!).</td>
+          </tr>
+          <tr>
+            <td><code>total_immediate_b_s</code></td>
+            <td><strong>즉시 B</strong></td>
+            <td>A 상태에서 출발해 첫 입력 전에 바로 B로 교체(3.72초) 후 실행</td>
+            <td>"작업 시작하자마자 무조건 교체"하는 전략.</td>
+          </tr>
+          <tr>
+            <td><code>total_forced_ab_s</code></td>
+            <td><strong>강제 A→B</strong></td>
+            <td>첫 블록은 A로 처리하고, 그다음 무조건 B로 교체 후 이어달리기</td>
+            <td>중간 체크포인트 복구 검증 + <strong>"교체했을 때의 순수 시간(판단비용 제외)"</strong> 기준선.</td>
+          </tr>
+          <tr>
+            <td><code>total_adaptive_s</code></td>
+            <td><strong>적응형 (Adaptive)</strong></td>
+            <td>첫 블록 후 제어기(PC/UNO)가 유지/교체를 결정 <span class="pill warn">평가 주인공</span></td>
+            <td>작은 입력에선 <code>keep_a</code>에, 큰 입력에선 <code>forced_ab</code>에 붙을수록 우수!</td>
+          </tr>
+          <tr>
+            <td><code>decision_p50_s</code></td>
+            <td><strong>판단 응답 지연 (p50)</strong></td>
+            <td>제어기에게 "바꿀까?" 묻고 답을 받기까지 걸린 시간</td>
+            <td><strong>작을수록 ↓</strong>. PC는 0.000012초, UNO 매번 SSH는 4.1초(치명적), UNO 연결 유지는 0.091초!</td>
+          </tr>
+          <tr>
+            <td><code>switch_s</code></td>
+            <td><strong>JTAG 회로 교체 시간</strong></td>
+            <td>FPGA 칩 전체에 B 비트스트림을 새로 굽고 디버그 재연결하는 시간</td>
+            <td>현재 <strong>약 3.72초</strong>로 고정. 향후 부분 재구성(DFX)으로 줄여야 할 가장 큰 타깃.</td>
+          </tr>
+          <tr>
+            <td><code>verified_trials</code></td>
+            <td><strong>정답 일치 횟수</strong></td>
+            <td>CPU 정답과 누적합·마지막 원소가 100% 일치한 실행 수</td>
+            <td>전 실험 100% 일치 확인 완료 (단 1건이라도 틀리면 <code>status: fail</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. How to Judge Performance + Interactive Simulator -->
+  <section class="card" id="judge">
+    <h2>4. 핵심: “어느 정도가 되어야 성능이 좋아졌구나!” 판정 기준</h2>
+    <p>
+      대시보드를 보고 <strong>“좋아졌다 / 아직 부족하다”</strong>를 스스로 판단할 수 있는 4가지 기준입니다.
+    </p>
+
+    <h3>기준 ① — 손익분기점(Break-even) 공식으로 이해하는 “왜 2.5억 개부터 이득인가?”</h3>
+    <p>
+      50 MHz에서 1-lane(A)은 초당 5,000만 개(1억 개당 <strong>2.0초</strong>), 4-lane(B)은 초당 2억 개(1억 개당 <strong>0.5초</strong>)를 처리합니다.
+      따라서 B로 갈아타면 <strong>남은 입력 1억 개마다 딱 1.5초를 절약</strong>합니다(실측 기울기도 1억 개당 ~1.47초로 이론과 거의 일치!).
+      그런데 갈아타는 데 <strong>교체 시간 S (≈ 3.72초) + 판단 시간 D</strong>가 드니까, 이 비용을 뽑아내려면 남은 입력 수가 다음 기준을 넘어야 합니다:
+    </p>
+    <div class="formula">
+      손익분기 남은 입력 수  N* = (교체시간 S + 판단시간 D) ÷ (1/rA − 1/rB) = (S + D) ÷ 15 ns
+      <br>• PC 제어기 (S=3.72s, D≈0.00001s)         → N* ≈ <strong>2.48억 개</strong> (첫 블록 포함 전체 ~2.65억 개)
+      <br>• UNO 매번 SSH (12/7, S=3.72s, D=4.09s)   → N* ≈ <strong>5.20억 개</strong> (판단만으로 손익분기점이 2배 넘게 밀림!)
+      <br>• UNO 연결 유지 (12/9, S=3.72s, D=0.091s) → N* ≈ <strong>2.54억 개</strong> (PC와 거의 동일해짐!)
+    </div>
+
+    <h3>기준 ② — 적응형 제어기의 진짜 성적표: “Regret(후회)이 0에 가까운가?”</h3>
+    <p>
+      AI의 Multi-Armed Bandit처럼 생각하면 명확합니다.
+      <strong><code>B 사전 로드(Warm B)</code>는 교체비 0초인 Oracle(치팅 상한)</strong>이므로 적응형이 이를 이길 수는 없습니다.
+      대신 훌륭한 적응형 제어기라면 어떤 입력 길이 <code>N</code>이 들어와도 다음을 만족해야 합니다:
+    </p>
+    <div class="formula">
+      좋은 적응형 조건:  total_adaptive_s  ≈  min(total_keep_a_s, total_forced_ab_s) + 작은 판단비 D
+      <br>• 작은 입력 (N &lt; N*): A를 유지해서 <strong>강제 교체보다 ~3.7초 빨라야</strong> 함 (adaptive ≈ keep_a)
+      <br>• 큰 입력   (N &gt; N*): B로 갈아타서 <strong>A 유지보다 확실히 빨라야</strong> 함 (adaptive &lt; keep_a)
+    </div>
+
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>실험 조건 (대시보드 기록)</th>
+            <th class="num">입력 수</th>
+            <th class="num">판단 p50 (D)</th>
+            <th class="num">A 유지</th>
+            <th class="num">강제 A→B</th>
+            <th class="num">적응형</th>
+            <th class="num">적응형 − A유지</th>
+            <th>판정</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PC 제어기 (12/7)</td>
+            <td class="num">190.5M</td>
+            <td class="num">0.000012 s</td>
+            <td class="num">4.332 s</td>
+            <td class="num">5.461 s</td>
+            <td class="num"><strong>4.334 s</strong></td>
+            <td class="num">-0.004 s</td>
+            <td><span class="pill good">합격</span> A 유지 선택 → 강제 대비 1.13s 절약</td>
+          </tr>
+          <tr>
+            <td>PC 제어기 (12/7)</td>
+            <td class="num">298.2M</td>
+            <td class="num">0.000014 s</td>
+            <td class="num">6.752 s</td>
+            <td class="num">6.257 s</td>
+            <td class="num"><strong>6.278 s</strong></td>
+            <td class="num" style="color:var(--good-text);font-weight:700">-0.478 s</td>
+            <td><span class="pill good">합격</span> 경계 통과! B 전환으로 순이득 시작</td>
+          </tr>
+          <tr>
+            <td>PC 제어기 (12/7)</td>
+            <td class="num">405.8M</td>
+            <td class="num">0.000012 s</td>
+            <td class="num">9.178 s</td>
+            <td class="num">7.118 s</td>
+            <td class="num"><strong>7.129 s</strong></td>
+            <td class="num" style="color:var(--good-text);font-weight:700">-2.038 s</td>
+            <td><span class="pill good">합격</span> A 유지 대비 22% 단축</td>
+          </tr>
+          <tr>
+            <td>UNO 매번 SSH (12/7)</td>
+            <td class="num">190.5M</td>
+            <td class="num">4.053 s</td>
+            <td class="num">4.309 s</td>
+            <td class="num">5.461 s</td>
+            <td class="num">8.372 s</td>
+            <td class="num" style="color:var(--critical-text);font-weight:700">+4.066 s</td>
+            <td><span class="pill crit">병목</span> SSH 재접속 4.1초가 오버헤드 폭발</td>
+          </tr>
+          <tr>
+            <td>UNO 매번 SSH (12/7)</td>
+            <td class="num">405.8M</td>
+            <td class="num">4.106 s</td>
+            <td class="num">9.158 s</td>
+            <td class="num">7.124 s</td>
+            <td class="num">11.200 s</td>
+            <td class="num" style="color:var(--critical-text);font-weight:700">+2.038 s</td>
+            <td><span class="pill crit">병목</span> B로 2초 아끼고 판단에 4.1초 써 손해</td>
+          </tr>
+          <tr style="background:var(--good-bg)">
+            <td><strong>UNO 연결 유지 (12/9)</strong></td>
+            <td class="num"><strong>405.8M</strong></td>
+            <td class="num"><strong>0.091 s</strong></td>
+            <td class="num">9.199 s</td>
+            <td class="num">7.104 s</td>
+            <td class="num"><strong>7.227 s</strong></td>
+            <td class="num" style="color:var(--good-text);font-weight:700"><strong>-1.958 s</strong></td>
+            <td><span class="pill good">대폭 개선</span> 판단 45배 단축, PC(7.13s)와 동급!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <strong class="head">⚠️ 오해하기 쉬운 대시보드 숫자: <code>audio_energy_switch</code>에서 왜 CPU가 1,900배 빠른가요?</strong>
+      12/9 생성 회로 측정(17개/257개 입력)을 보면 CPU는 <code>17.65 µs / 154.75 µs</code>인데 FPGA(B 사전 로드)는 <code>0.0339 s / 0.3443 s</code>로 훨씬 느립니다.
+      이건 <strong>실패가 아니라 정직한 프로토타입 실측</strong>입니다!
+      현재 생성 회로는 PC가 USB-JTAG <strong>VIO 디버그 포트로 샘플을 하나씩 찔러 넣고 확인</strong>하기 때문에 통신 오버헤드가 수십 ms 붙습니다.
+      그래서 이 단계의 성공 기준은 "CPU보다 빠른 것"이 아니라 <strong>① 자동 생성한 회로가 실물 FPGA에서 1→4레인 전환 포함 100/100 정답 일치</strong>, <strong>② 비용 모델이 작은 입력에서 정직하게 CPU를 선택하는 것</strong>입니다. FPGA가 CPU를 이기려면 향후 <strong>AXI/DMA 고속 메모리 전송(단계 F)</strong>이 붙어야 합니다.
+    </div>
+
+    <!-- Interactive Simulator -->
+    <h3>🎛️ 인터랙티브 손익분기점 시뮬레이터 — “무엇을 개선하면 얼마나 빨라질까?”</h3>
+    <p class="sub">슬라이더나 프리셋을 눌러 <strong>교체 시간(S), 판단 지연(D), 클럭, 레인 수</strong>를 바꿔 보세요. 그래프 위 점(●)은 우리 실제 측정값입니다.</p>
+
+    <div class="sim-box">
+      <div class="presets" id="presets">
+        <button type="button" data-p="pc" class="active">현재 PC 제어기 (S=3.72s, D=0s)</button>
+        <button type="button" data-p="uno_old">12/7 UNO 매번 SSH (D=4.09s)</button>
+        <button type="button" data-p="uno_new">12/9 UNO 연결 유지 (D=0.09s)</button>
+        <button type="button" data-p="llm">목표: UNO 로컬 LLM (D=0.5s)</button>
+        <button type="button" data-p="dfx">목표: DFX 부분 재구성 (S=0.2s, D=0.09s)</button>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl">
+          <label><span>교체 시간 S (초)</span><span id="v-s">3.72 s</span></label>
+          <input type="range" id="s-s" min="0.05" max="5.0" step="0.01" value="3.72">
+          <div class="hint">현재 전체 JTAG 3.72s · DFX 목표 0.1~0.3s</div>
+        </div>
+        <div class="ctrl">
+          <label><span>판단 지연 D (초)</span><span id="v-d">0.00 s</span></label>
+          <input type="range" id="s-d" min="0" max="5.0" step="0.01" value="0">
+          <div class="hint">PC 0s · Persistent 0.09s · 매번SSH 4.1s</div>
+        </div>
+        <div class="ctrl">
+          <label><span>클럭 주파수 (MHz)</span><span id="v-clk">50 MHz</span></label>
+          <input type="range" id="s-clk" min="50" max="150" step="10" value="50">
+          <div class="hint">현재 50 MHz (회로 Fmax 여유 73~155 MHz)</div>
+        </div>
+        <div class="ctrl">
+          <label><span>B 회로 병렬 레인 수</span><span id="v-lanes">4 lanes</span></label>
+          <input type="range" id="s-lanes" min="2" max="8" step="2" value="4">
+          <div class="hint">현재 4-lane (A는 1-lane 고정)</div>
+        </div>
+      </div>
+
+      <div class="sim-kpi">
+        <div class="box"><div class="lbl">손익분기 전체 입력 수 (N*)</div><div class="val" id="k-be">–</div></div>
+        <div class="box"><div class="lbl">405.8M에서 적응형 예상 시간</div><div class="val" id="k-405">–</div></div>
+        <div class="box"><div class="lbl">405.8M에서 A 유지 대비 이득</div><div class="val" id="k-gain">–</div></div>
+        <div class="box"><div class="lbl">405.8M에서 적응형 선택</div><div class="val" id="k-choice">–</div></div>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:var(--series-other)"></i>A 유지 (Baseline)</span>
+        <span><i style="background:var(--series-2)"></i>강제 A→B</span>
+        <span><i style="background:var(--series-1);height:3.5px"></i>적응형 (Adaptive)</span>
+        <span><i style="background:var(--series-3)"></i>B 사전 로드 (Oracle)</span>
+        <span>● 실측 점 (12/7 PC · 12/9 UNO)</span>
+      </div>
+      <div class="svg-frame" id="sim-chart"></div>
+    </div>
+  </section>
+
+  <!-- 5. Roadmap & Concrete Targets -->
+  <section class="card" id="roadmap">
+    <h2>5. 앞으로 무엇이 얼마나 좋아져야 “진짜 성과”인가? (체크리스트)</h2>
+    <p>
+      다음에 새 실험 결과를 대시보드에 올렸을 때, 아래 기준을 넘겼으면 확실히 성능이 진전된 것입니다.
+    </p>
+    <div class="scroller">
+      <table>
+        <thead>
+          <tr>
+            <th>다음 실험 단계</th>
+            <th>현재 상태 / 한계</th>
+            <th>대시보드에서 볼 지표</th>
+            <th>“좋아졌다!” 판정 목표치</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 경계 좁히기 (244.35M) &amp; UNO 연결 유지 전 구간 재측정</strong></td>
+            <td>UNO 연결 유지는 405.8M 한 길이만 측정됨(12/7 vs 12/9 날짜 차이 존재).</td>
+            <td><code>decision_p50_s</code><br><code>total_adaptive_s</code></td>
+            <td><strong>같은 날</strong> 측정에서 190.5M·244.35M·298.2M·405.8M 모두 <code>decision_p50_s ≈ 0.09s</code> 유지 &amp; 298.2M에서도 UNO 적응형이 A 유지를 이김(<code>adaptive &lt; keep_a</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>2. UNO Q 로컬 LLM 판단 도입</strong></td>
+            <td>현재 UNO에서 규칙(<code>policy.py</code>)만 실행. 로컬 모델 서버(8080) 미기동.</td>
+            <td><code>decision_p50_s</code><br><code>total_adaptive_s</code></td>
+            <td>LLM 추론 포함 <strong><code>decision_p50_s &lt; 0.5~1.0 s</code></strong> &amp; 선택 정확도(A vs B) <strong>100%</strong>, fallback 0회. (지연이 2초를 넘으면 405.8M에서 순이득이 사라짐!)</td>
+          </tr>
+          <tr>
+            <td><strong>3. 파이프라인 추가 &amp; 클럭 상향</strong></td>
+            <td>50 MHz 구동 중. 4레인 Fmax가 73.1~84.5 MHz.</td>
+            <td><code>fmax_mhz</code> ↑<br><code>wns_ns ≥ 0</code><br><code>total_*_s</code> ↓</td>
+            <td>파이프라인 추가로 4레인 <strong><code>fmax_mhz ≥ 110 MHz</code></strong> 달성 후 100 MHz 클럭 구동 → A/B 계산 시간 절반 단축.</td>
+          </tr>
+          <tr>
+            <td><strong>4. VIO → AXI/DMA 고속 전송 (단계 F)</strong></td>
+            <td>생성 회로(<code>audio_energy</code>)에서 VIO 통신 병목으로 CPU가 1,900배 빠름.</td>
+            <td><code>total_preload_b_s</code><br><code>cpu_us</code></td>
+            <td>전송 오버헤드를 ms → µs대로 낮춰, 실데이터 기준 <strong><code>total_preload_b_s &lt; cpu</code> (FPGA가 CPU 역전)</strong> 달성.</td>
+          </tr>
+          <tr>
+            <td><strong>5. 전체 교체 → 부분 재구성 DFX (단계 F)</strong></td>
+            <td><code>switch_s ≈ 3.72 s</code> 때문에 2.5억 개 이상일 때만 교체 이득.</td>
+            <td><code>switch_s</code> ↓</td>
+            <td><strong><code>switch_s</code>를 3.72초 → 0.2초 이하</strong>로 단축(18배 이상 개선) → 손익분기점이 2.5억 개 → <strong>~1,500만 개 수준</strong>으로 급감!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. Glossary -->
+  <section class="card" id="glossary">
+    <div class="glossary-bar">
+      <h2 style="margin:0">6. FPGA ↔ AI/SW 용어 미니 사전</h2>
+      <input type="search" id="g-search" placeholder="용어 검색 (예: WNS, LUT, VIO, DFX…)" aria-label="용어 검색">
+    </div>
+    <div class="scroller">
+      <table id="g-table">
+        <thead>
+          <tr><th>용어</th><th>풀네임 / 분류</th><th>AI 연구자 눈높이 설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>RTL / Verilog</code></td><td>Register-Transfer Level</td><td>하드웨어 회로를 텍스트 코드로 적는 언어. 파이썬처럼 "순서대로 실행"되는 게 아니라 <strong>모든 블록이 매 클럭 동시에 동작</strong>.</td></tr>
+          <tr><td><code>Synthesis</code></td><td>합성</td><td>Verilog 코드를 실제 FPGA 부품(LUT·FF·DSP)의 연결망(Netlist)으로 번역하는 단계.</td></tr>
+          <tr><td><code>Place &amp; Route</code></td><td>배치 및 배선 (Implementation)</td><td>번역된 부품들을 실제 실리콘 칩 위의 물리 좌표에 놓고 구리선을 연결. 배선 길이에 따라 타이밍(WNS)이 결정됨.</td></tr>
+          <tr><td><code>Bitstream (.bit)</code></td><td>비트스트림</td><td>배치·배선까지 끝난 최종 하드웨어 이미지 파일. AI의 학습된 모델 체크포인트(<code>.safetensors</code>)에 해당.</td></tr>
+          <tr><td><code>LTX (.ltx)</code></td><td>Debug Probes File</td><td>비트스트림 안의 VIO 디버그 포트 주소표. <code>.bit</code>와 짝이 맞아야 PC가 FPGA 내부 신호를 읽고 쓸 수 있음.</td></tr>
+          <tr><td><code>XSim / Icarus</code></td><td>RTL 시뮬레이터</td><td>실제 칩에 굽기 전에 PC에서 회로를 소프트웨어로 흉내 내 정답을 검증하는 도구 (Unit Test 역할).</td></tr>
+          <tr><td><code>LUT</code></td><td>Look-Up Table</td><td>진리표로 임의의 논리 연산을 만드는 FPGA의 기본 빌딩 블록. 우리 칩엔 53,200개 존재.</td></tr>
+          <tr><td><code>FF</code></td><td>Flip-Flop (Register)</td><td>클럭 신호(50 MHz = 20ns마다 똑딱)에 맞춰 1비트 값을 저장하는 초고속 기억 소자.</td></tr>
+          <tr><td><code>DSP</code></td><td>Digital Signal Processor Slice</td><td>곱셈·덧셈(MAC)을 한 클럭에 끝내는 전용 하드웨어 유닛. GPU의 Tensor Core에 해당.</td></tr>
+          <tr><td><code>BRAM</code></td><td>Block RAM</td><td>FPGA 내부에 박혀 있는 고속 SRAM 블록. 외부 DDR보다 훨씬 빠름.</td></tr>
+          <tr><td><code>WNS / TNS / WHS</code></td><td>Timing Slack (ns)</td><td>클럭 주기 안에 신호가 제시간에 도착했는지의 여유. <strong>WNS ≥ 0, WHS ≥ 0, TNS = 0</strong>이면 타이밍 합격!</td></tr>
+          <tr><td><code>Fmax</code></td><td>Maximum Clock Frequency</td><td>이 회로가 에러 없이 버틸 수 있는 최대 속도(MHz). <code>1000 / (목표주기 − WNS)</code>로 계산.</td></tr>
+          <tr><td><code>DRC</code></td><td>Design Rule Check</td><td>칩이 타거나 오동작할 위험한 설계 규칙 위반을 검사. Error·Critical Warning은 반드시 0건이어야 함.</td></tr>
+          <tr><td><code>JTAG</code></td><td>Joint Test Action Group</td><td>PC에서 USB 케이블로 FPGA에 비트스트림을 굽고 디버깅하는 표준 인터페이스. 편리하지만 전송 속도가 느림.</td></tr>
+          <tr><td><code>VIO</code></td><td>Virtual Input/Output</td><td>물리 버튼·스위치 없이 JTAG으로 FPGA 내부 레지스터에 값을 쓰고 읽는 디버그 코어.</td></tr>
+          <tr><td><code>PS vs PL</code></td><td>Processing System / Programmable Logic</td><td>Zynq 칩은 ARM CPU(PS) + FPGA(PL)가 합쳐진 SoC. 현재 실험은 <strong>PL 영역만</strong> 휘발성으로 재구성.</td></tr>
+          <tr><td><code>DFX</code></td><td>Dynamic Function eXchange (부분 재구성)</td><td>칩 전체를 멈추지 않고 지정 구역(연산기)만 부분 교체하는 기술. LoRA 어댑터 교체와 같은 아이디어.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Mizar-Z7020 (<code>xc7z020clg400-1</code>) × Arduino UNO Q · 실측 데이터 기반 학습 가이드</span>
+    <a href="../" style="color:var(--series-1);text-decoration:none">← 실험 모니터링 대시보드</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Sync theme with index.html
+  const themes = ["auto", "light", "dark"], tnames = { auto: "자동", light: "라이트", dark: "다크" };
+  let theme = localStorage.getItem("fpga.theme") || "auto";
+  const applyTheme = t => {
+    if (t === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    $("theme").textContent = "테마: " + tnames[t];
+  };
+  applyTheme(theme);
+  $("theme").addEventListener("click", () => {
+    theme = themes[(themes.indexOf(theme) + 1) % 3];
+    localStorage.setItem("fpga.theme", theme);
+    applyTheme(theme);
+    drawSim();
+  });
+
+  // Live badge from results.json
+  fetch("../results.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(rows => {
+      const pass = rows.filter(x => x.data && x.data.status === "pass").length;
+      $("live-badge").textContent = `대시보드 실시간 연동: ${rows.length}건 (${pass} pass)`;
+      $("live-badge").className = "pill good";
+    })
+    .catch(() => {
+      $("live-badge").textContent = "실측 14건 기준 정리";
+    });
+
+  // Glossary filter
+  $("g-search").addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const tr of $("g-table").tBodies[0].rows) {
+      tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
+    }
+  });
+
+  // Interactive Break-even Simulator (calibrated to real Mizar-Z7020 VIO per-block handshake)
+  const FIRST_BLOCK = 16777215; // 2^24 - 1
+  const BLOCK_VIO_S = 0.043;    // measured inter-block VIO handshake overhead (~43ms per 16.78M block)
+  // Real measured adaptive p50 points (N in millions, adaptive_s, label)
+  const MEASURED = [
+    { nM: 190.54, s: 4.334,  tag: "실측 PC 190.5M",       color: "var(--series-1)" },
+    { nM: 298.17, s: 6.278,  tag: "실측 PC 298.2M",       color: "var(--series-1)" },
+    { nM: 405.80, s: 7.129,  tag: "실측 PC 405.8M",       color: "var(--series-1)" },
+    { nM: 190.54, s: 8.372,  tag: "실측 UNO매번SSH 190.5M", color: "var(--critical)" },
+    { nM: 298.17, s: 10.352, tag: "실측 UNO매번SSH 298.2M", color: "var(--critical)" },
+    { nM: 405.80, s: 11.200, tag: "실측 UNO매번SSH 405.8M", color: "var(--critical)" },
+    { nM: 405.80, s: 7.227,  tag: "실측 UNO연결유지 405.8M", color: "var(--series-3)" }
+  ];
+
+  const PRESETS = {
+    pc:      { S: 3.72, D: 0.00, clk: 50, lanes: 4 },
+    uno_old: { S: 3.72, D: 4.09, clk: 50, lanes: 4 },
+    uno_new: { S: 3.72, D: 0.09, clk: 50, lanes: 4 },
+    llm:     { S: 3.72, D: 0.50, clk: 50, lanes: 4 },
+    dfx:     { S: 0.20, D: 0.09, clk: 50, lanes: 4 }
+  };
+
+  const sS = $("s-s"), sD = $("s-d"), sClk = $("s-clk"), sLanes = $("s-lanes");
+  const fmtM = n => n >= 1e8 ? (n / 1e8).toFixed(2) + "억 개" : (n / 1e6).toFixed(1) + "M 개";
+
+  function modelTimes(N, S, D, clk, lanes) {
+    const rA = clk * 1e6;
+    const rB = clk * lanes * 1e6;
+    const blocks = N > 0 ? Math.ceil(N / FIRST_BLOCK) : 0;
+    const vioOverhead = blocks * BLOCK_VIO_S;
+    const rem = Math.max(0, N - FIRST_BLOCK);
+    const keepA = vioOverhead + N / rA;
+    const warmB = vioOverhead + N / rB;
+    const forced = vioOverhead + Math.min(N, FIRST_BLOCK) / rA + (rem > 0 ? S + rem / rB : 0);
+    const diffRate = (1 / rA) - (1 / rB);
+    const nRemSwitch = S / diffRate;
+    const nRemNetBE = (S + D) / diffRate;
+    const switched = rem > nRemSwitch;
+    const adaptive = rem > 0 ? (switched ? forced : keepA) + D : keepA;
+    return { keepA, warmB, forced, adaptive, switched, nTotalBE: FIRST_BLOCK + nRemNetBE };
+  }
+
+  function drawSim() {
+    const S = +sS.value, D = +sD.value, clk = +sClk.value, lanes = +sLanes.value;
+    $("v-s").textContent = S.toFixed(2) + " s";
+    $("v-d").textContent = D.toFixed(2) + " s";
+    $("v-clk").textContent = clk + " MHz";
+    $("v-lanes").textContent = lanes + " lanes";
+
+    const m405 = modelTimes(405801340, S, D, clk, lanes);
+    $("k-be").textContent = fmtM(m405.nTotalBE);
+    $("k-405").textContent = m405.adaptive.toFixed(2) + " s";
+    const gain = m405.adaptive - m405.keepA;
+    $("k-gain").textContent = (gain >= 0 ? "+" : "") + gain.toFixed(2) + " s";
+    $("k-gain").style.color = gain < -0.05 ? "var(--good-text)" : (gain > 0.05 ? "var(--critical-text)" : "var(--text-primary)");
+    $("k-choice").textContent = m405.switched ? (gain < 0 ? "B 전환 (순이득)" : "B 전환 (D 과다 손해)") : "A 유지";
+
+    const maxNM = Math.max(500, Math.min(750, Math.ceil((m405.nTotalBE / 1e6) * 1.25 / 50) * 50));
+    const W = 820, H = 260, pad = { l: 52, r: 22, t: 18, b: 36 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const pts = [];
+    for (let i = 0; i <= 60; i++) {
+      const nM = (maxNM * i) / 60;
+      const t = modelTimes(nM * 1e6, S, D, clk, lanes);
+      pts.push({ nM, ...t });
+    }
+    const maxY = Math.max(12, ...pts.map(p => Math.max(p.keepA, p.forced, p.adaptive)));
+    const sx = nM => pad.l + (nM / maxNM) * pw;
+    const sy = y => pad.t + ph - (y / maxY) * ph;
+    const pathOf = key => pts.map((p, i) => `${i ? "L" : "M"}${sx(p.nM).toFixed(1)},${sy(p[key]).toFixed(1)}`).join(" ");
+
+    let grid = "";
+    for (let i = 0; i <= 4; i++) {
+      const yv = (maxY * i) / 4;
+      const y = sy(yv).toFixed(1);
+      grid += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--grid)"/>`;
+      grid += `<text x="${pad.l - 8}" y="${(+y + 4).toFixed(1)}" text-anchor="end" class="tick">${yv.toFixed(1)}s</text>`;
+    }
+    for (let nM = 0; nM <= maxNM; nM += 100) {
+      const x = sx(nM).toFixed(1);
+      grid += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--grid)" stroke-dasharray="2,3"/>`;
+      grid += `<text x="${x}" y="${H - 14}" text-anchor="middle" class="tick">${nM}M</text>`;
+    }
+
+    const beM = m405.nTotalBE / 1e6;
+    let beLine = "";
+    if (beM <= maxNM) {
+      const bx = sx(beM).toFixed(1);
+      beLine = `<line x1="${bx}" y1="${pad.t}" x2="${bx}" y2="${H - pad.b}" stroke="var(--series-4)" stroke-width="1.5" stroke-dasharray="5,4"/>`
+             + `<text x="${Math.min(W - 140, +bx + 6)}" y="${pad.t + 14}" font-size="11.5" font-weight="650" fill="var(--series-4)">손익분기 N* ≈ ${beM.toFixed(0)}M</text>`;
+    }
+
+    let dots = "";
+    for (const mp of MEASURED) {
+      if (mp.nM <= maxNM && mp.s <= maxY) {
+        const cx = sx(mp.nM).toFixed(1), cy = sy(mp.s).toFixed(1);
+        dots += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${mp.color}" stroke="var(--surface-1)" stroke-width="1.5"><title>${mp.tag}: ${mp.s}s</title></circle>`;
+      }
+    }
+
+    $("sim-chart").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        ${grid}
+        ${beLine}
+        <path d="${pathOf("keepA")}" fill="none" stroke="var(--series-other)" stroke-width="2" stroke-dasharray="5,4"/>
+        <path d="${pathOf("warmB")}" fill="none" stroke="var(--series-3)" stroke-width="2"/>
+        <path d="${pathOf("forced")}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-dasharray="3,3"/>
+        <path d="${pathOf("adaptive")}" fill="none" stroke="var(--series-1)" stroke-width="3"/>
+        ${dots}
+        <text x="${W / 2}" y="${H - 1}" text-anchor="middle" class="tick">전체 입력 개수 (백만 개 = M)</text>
+      </svg>`;
+  }
+
+  [sS, sD, sClk, sLanes].forEach(el => el.addEventListener("input", () => {
+    for (const b of $("presets").children) b.classList.remove("active");
+    drawSim();
+  }));
+  $("presets").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const p = PRESETS[b.dataset.p]; if (!p) return;
+    sS.value = p.S; sD.value = p.D; sClk.value = p.clk; sLanes.value = p.lanes;
+    for (const x of $("presets").children) x.classList.toggle("active", x === b);
+    drawSim();
+  });
+
+  drawSim();
+})();
+</script>
+</body>
+</html>
