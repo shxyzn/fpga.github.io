@@ -1,0 +1,18 @@
+name: "Fixed A/B Mizar standalone (30M items)"
+date: 2026-12-07
+design: "fixed_ab"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["board", "pc", "boundary"]
+metrics:
+  input_items: 30000000
+  verified_trials: 245
+  switch_s: 3.723
+  total_keep_a_s: 0.768
+  total_immediate_b_s: 4.083
+  total_forced_ab_s: 4.190
+  total_adaptive_s: 0.779
+  total_preload_b_s: 0.366
+notes: |
+  Mizar 단독 실물 측정 245회(기본 45회 + 경계 200회) 전부 정답 일치.
+  30,000,000개 입력 10회 반복 기준 총시간 p50을 기록. 판단 시점 최대 잔여 입력 22,500,000개(예측 경계 248,227,380개 미만)로 적응형은 A 유지를 선택해 강제 교체보다 3.410초 단축.
