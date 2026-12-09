@@ -1,0 +1,18 @@
+name: AES-128 fully unrolled
+date: 2026-12-08
+design: aes128
+board: ZCU104
+status: running
+tags: [unroll]
+metrics:
+  lut: 31200
+  ff: 18950
+  bram: 40
+  dsp: 0
+  fmax_mhz: 233.1
+  throughput_gbps: 29.8
+notes: |
+  보드 측정 진행 중. power 미측정.
+links:
+  - label: Vivado utilization report
+    url: https://github.com/shxyzn/fpga.github.io

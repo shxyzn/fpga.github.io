@@ -1,0 +1,635 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.title }}</title>
+<meta name="description" content="{{ site.description }}">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --hover-wash: rgba(11,11,11,0.04);
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-other: #a3a3a3;
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --good-text: #006c10;
+    --critical-text: #b42324;
+    --warning-text: #8a5a00;
+    --font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --border: rgba(255,255,255,0.10);
+      --hover-wash: rgba(255,255,255,0.05);
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --series-other: #6b6b6b;
+      --good-text: #53c556;
+      --critical-text: #eb6263;
+      --warning-text: #fbb315;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,0.10);
+    --hover-wash: rgba(255,255,255,0.05);
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-other: #6b6b6b;
+    --good-text: #53c556;
+    --critical-text: #eb6263;
+    --warning-text: #fbb315;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 14px/1.5 var(--font);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  button, select, input {
+    font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  }
+  button { cursor: pointer; }
+  button:hover, select:hover { background: var(--hover-wash); }
+  :focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .tile .label { color: var(--text-secondary); font-size: 13px; }
+  .tile .value { font-size: 28px; font-weight: 650; margin-top: 2px; }
+  .tile .value.small { font-size: 16px; font-weight: 600; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .meta { color: var(--text-secondary); font-size: 12px; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+  .filters input[type=search] { min-width: 220px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+  .seg button { border: 0; border-radius: 0; padding: 6px 12px; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { font-weight: 650; background: var(--hover-wash); }
+  .count { color: var(--text-secondary); margin-left: auto; font-size: 13px; }
+
+  .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .chart-head h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13px; margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; overflow: visible; }
+  #chart text { font-family: var(--font); }
+  .tick { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .endlabel { font-size: 12px; fill: var(--text-primary); }
+  .empty { color: var(--text-secondary); padding: 48px 0; text-align: center; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); font-size: 12px;
+    min-width: 160px; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; z-index: 5;
+  }
+  .tooltip .v { font-size: 16px; font-weight: 650; display: flex; align-items: center; gap: 6px; }
+  .tooltip .v i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+  .tooltip .l { color: var(--text-secondary); }
+
+  .table-card { margin-top: 20px; padding: 0; overflow: hidden; }
+  .table-card h2 { font-size: 15px; margin: 0; padding: 16px 20px 8px; font-weight: 650; }
+  .scroller { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+  th button { border: 0; background: none; padding: 0; color: inherit; font-weight: inherit; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover { background: var(--hover-wash); }
+  tr.detail td { white-space: normal; background: var(--hover-wash); padding: 12px 20px 16px; }
+  .detail pre { white-space: pre-wrap; font: inherit; margin: 0 0 8px; }
+  .detail a { color: var(--series-1); margin-right: 12px; }
+  .detail .file { color: var(--text-secondary); font-size: 12px; font-family: ui-monospace, monospace; }
+  .muted { color: var(--text-secondary); }
+  .tag { display: inline-block; border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 12px; margin-right: 4px; color: var(--text-secondary); }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .status svg { flex: none; }
+  .status.pass { color: var(--good-text); }
+  .status.fail { color: var(--critical-text); }
+  .status.running { color: var(--warning-text); }
+  .status.unknown { color: var(--text-secondary); }
+
+  footer { margin-top: 32px; color: var(--text-secondary); font-size: 12px; }
+  footer code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>{{ site.title }}</h1>
+      <p class="sub">{{ site.description }} · <span id="updated">불러오는 중…</span></p>
+    </div>
+    <button id="theme" type="button" aria-label="테마 전환">테마: 자동</button>
+  </header>
+
+  <section class="tiles" aria-label="요약">
+    <div class="card tile"><div class="label">실험 수 (필터 적용)</div><div class="value" id="t-total">–</div><div class="meta" id="t-total-meta"></div></div>
+    <div class="card tile"><div class="label" id="t-pass-l">Pass</div><div class="value" id="t-pass">–</div></div>
+    <div class="card tile"><div class="label" id="t-fail-l">Fail</div><div class="value" id="t-fail">–</div></div>
+    <div class="card tile"><div class="label" id="t-run-l">Running</div><div class="value" id="t-run">–</div></div>
+    <div class="card tile"><div class="label">최근 실험</div><div class="value small" id="t-last">–</div><div class="meta" id="t-last-meta"></div></div>
+  </section>
+
+  <section class="filters" aria-label="필터">
+    <div class="seg" role="group" aria-label="기간" id="range">
+      <button type="button" data-days="0" aria-pressed="true">전체</button>
+      <button type="button" data-days="7" aria-pressed="false">7일</button>
+      <button type="button" data-days="30" aria-pressed="false">30일</button>
+      <button type="button" data-days="90" aria-pressed="false">90일</button>
+    </div>
+    <select id="f-design" aria-label="Design"><option value="">모든 design</option></select>
+    <select id="f-board" aria-label="Board"><option value="">모든 board</option></select>
+    <select id="f-status" aria-label="Status">
+      <option value="">모든 status</option>
+      <option value="pass">Pass</option>
+      <option value="fail">Fail</option>
+      <option value="running">Running</option>
+    </select>
+    <input type="search" id="f-q" placeholder="이름 · 태그 · 메모 검색" aria-label="검색">
+    <span class="count" id="count"></span>
+  </section>
+
+  <section class="card" aria-labelledby="chart-title">
+    <div class="chart-head">
+      <h2 id="chart-title">지표 추이</h2>
+      <label class="muted">지표 <select id="metric" aria-label="차트 지표"></select></label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="card table-card" aria-labelledby="table-title">
+    <h2 id="table-title">전체 결과 <span class="muted" style="font-weight:400;font-size:12px">· 행을 누르면 메모/링크, 열 제목을 누르면 정렬</span></h2>
+    <div class="scroller"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <footer>
+    결과 추가: 저장소의 <code>_data/results/</code> 폴더에 <code>.yml</code> 또는 <code>.json</code> 파일을 하나 올리면 1–2분 뒤 이 페이지에 반영됩니다.
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const SLOTS = ["--series-1", "--series-2", "--series-3"]; // 3개 초과 design은 '기타'로 묶음
+  const STATUS = {
+    pass:    { label: "Pass",    cls: "pass" },
+    fail:    { label: "Fail",    cls: "fail" },
+    running: { label: "Running", cls: "running" },
+  };
+  const METRIC_LABELS = {
+    lut: "LUT", ff: "FF", bram: "BRAM", dsp: "DSP", uram: "URAM",
+    fmax_mhz: "Fmax (MHz)", wns_ns: "WNS (ns)", tns_ns: "TNS (ns)", whs_ns: "WHS (ns)",
+    power_w: "Power (W)", latency_cycles: "Latency (cycles)", latency_us: "Latency (µs)",
+    throughput_gbps: "Throughput (Gbps)", accuracy: "Accuracy",
+  };
+  const metricLabel = k => METRIC_LABELS[k] || k;
+
+  // ---------- state ----------
+  let all = [], metricKeys = [], designColor = new Map();
+  const state = { days: 0, design: "", board: "", status: "", q: "", metric: "", sortKey: "date", sortDir: -1, open: new Set() };
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  };
+  const svg = (tag, attrs = {}) => {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const fmt = v => {
+    if (v == null || Number.isNaN(v)) return "—";
+    const a = Math.abs(v);
+    if (Number.isInteger(v)) return v.toLocaleString("en-US");
+    if (a >= 100) return v.toLocaleString("en-US", { maximumFractionDigits: 1 });
+    if (a >= 1) return v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return v.toLocaleString("en-US", { maximumFractionDigits: 3 });
+  };
+  const parseDate = s => {
+    if (!s) return null;
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    if (!m) { const d = new Date(s); return isNaN(d) ? null : d; }
+    return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+  };
+  const dstr = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "—";
+  const safeUrl = u => { try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
+
+  function statusBadge(s) {
+    const st = STATUS[s] || { label: s || "—", cls: "unknown" };
+    const wrap = el("span", { class: "status " + st.cls });
+    const ic = svg("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" });
+    if (st.cls === "pass") {
+      ic.append(svg("circle", { cx: 7, cy: 7, r: 7, fill: css("--good") }), svg("path", { d: "M4 7.2l2 2 4-4.4", stroke: "#fff", "stroke-width": 1.8, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    } else if (st.cls === "fail") {
+      ic.append(svg("circle", { cx: 7, cy: 7, r: 7, fill: css("--critical") }), svg("path", { d: "M4.6 4.6l4.8 4.8M9.4 4.6l-4.8 4.8", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round" }));
+    } else if (st.cls === "running") {
+      ic.append(svg("circle", { cx: 7, cy: 7, r: 7, fill: css("--warning") }), svg("path", { d: "M7 3.5V7l2.3 1.5", stroke: "#0b0b0b", "stroke-width": 1.6, fill: "none", "stroke-linecap": "round" }));
+    } else {
+      ic.append(svg("circle", { cx: 7, cy: 7, r: 6, fill: "none", stroke: css("--axis"), "stroke-width": 1.5 }));
+    }
+    wrap.append(ic, document.createTextNode(st.label));
+    return wrap;
+  }
+
+  // ---------- load ----------
+  function normalize(raw) {
+    const d = raw.data || {};
+    const metrics = {};
+    for (const [k, v] of Object.entries(d.metrics || {})) {
+      const n = typeof v === "number" ? v : parseFloat(v);
+      if (Number.isFinite(n)) metrics[k] = n;
+    }
+    let tags = d.tags || [];
+    if (typeof tags === "string") tags = tags.split(",").map(s => s.trim()).filter(Boolean);
+    return {
+      id: raw.id,
+      name: d.name || raw.id,
+      date: parseDate(d.date),
+      design: d.design ? String(d.design) : "(none)",
+      board: d.board ? String(d.board) : "",
+      status: d.status ? String(d.status).toLowerCase() : "",
+      tags: tags.map(String),
+      metrics,
+      notes: d.notes ? String(d.notes) : "",
+      links: Array.isArray(d.links) ? d.links : [],
+    };
+  }
+
+  async function load() {
+    const res = await fetch("results.json?ts=" + Date.now(), { cache: "no-store" });
+    const raw = await res.json();
+    all = raw.map(normalize);
+    // 지표 키: 등장 빈도순
+    const freq = new Map();
+    all.forEach(r => Object.keys(r.metrics).forEach(k => freq.set(k, (freq.get(k) || 0) + 1)));
+    const order = Object.keys(METRIC_LABELS);
+    metricKeys = [...freq.keys()].sort((a, b) => {
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      return freq.get(b) - freq.get(a) || a.localeCompare(b);
+    });
+    // design 색: 전체 데이터 기준 실험 수 상위 3개에 고정 (필터해도 색 유지)
+    const dc = new Map();
+    all.forEach(r => dc.set(r.design, (dc.get(r.design) || 0) + 1));
+    [...dc.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .forEach(([d], i) => designColor.set(d, i < SLOTS.length ? SLOTS[i] : "--series-other"));
+
+    fillSelect($("f-design"), [...dc.keys()].sort());
+    fillSelect($("f-board"), [...new Set(all.map(r => r.board).filter(Boolean))].sort());
+    const ms = $("metric");
+    ms.replaceChildren(...metricKeys.map(k => el("option", { value: k, text: metricLabel(k) })));
+    const saved = localStorage.getItem("fpga.metric");
+    state.metric = metricKeys.includes(saved) ? saved : (metricKeys.includes("fmax_mhz") ? "fmax_mhz" : metricKeys[0] || "");
+    ms.value = state.metric;
+
+    const latest = all.reduce((m, r) => (r.date && (!m || r.date > m) ? r.date : m), null);
+    $("updated").textContent = `결과 ${all.length}건 · 마지막 실험 ${dstr(latest)}`;
+    render();
+  }
+  function fillSelect(sel, values) {
+    values.forEach(v => sel.append(el("option", { value: v, text: v })));
+  }
+
+  // ---------- filter ----------
+  function filtered() {
+    const now = new Date();
+    const since = state.days ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - state.days + 1) : null;
+    const q = state.q.trim().toLowerCase();
+    return all.filter(r =>
+      (!since || (r.date && r.date >= since)) &&
+      (!state.design || r.design === state.design) &&
+      (!state.board || r.board === state.board) &&
+      (!state.status || r.status === state.status) &&
+      (!q || [r.name, r.id, r.design, r.board, r.notes, ...r.tags].join(" ").toLowerCase().includes(q))
+    );
+  }
+
+  function render() {
+    const rows = filtered();
+    $("count").textContent = `${rows.length} / ${all.length}건`;
+    renderTiles(rows);
+    renderChart(rows);
+    renderTable(rows);
+  }
+
+  // ---------- tiles ----------
+  function renderTiles(rows) {
+    $("t-total").textContent = rows.length;
+    const designs = new Set(rows.map(r => r.design));
+    $("t-total-meta").textContent = `design ${designs.size}개`;
+    const c = s => rows.filter(r => r.status === s).length;
+    $("t-pass").textContent = c("pass"); $("t-pass-l").replaceChildren(statusBadge("pass"));
+    $("t-fail").textContent = c("fail"); $("t-fail-l").replaceChildren(statusBadge("fail"));
+    $("t-run").textContent = c("running"); $("t-run-l").replaceChildren(statusBadge("running"));
+    const last = [...rows].filter(r => r.date).sort((a, b) => b.date - a.date)[0];
+    $("t-last").textContent = last ? last.name : "—";
+    $("t-last").title = last ? last.name : "";
+    $("t-last-meta").textContent = last ? `${dstr(last.date)} · ${last.design}` : "";
+  }
+
+  // ---------- chart ----------
+  let ro;
+  function renderChart(rows) {
+    const box = $("chart");
+    const key = state.metric;
+    const pts = rows.filter(r => r.date && key in r.metrics).map(r => ({ r, x: r.date, y: r.metrics[key] }));
+    const legend = $("legend");
+    if (!pts.length) {
+      legend.replaceChildren();
+      box.replaceChildren(el("div", { class: "empty", text: key ? `선택한 범위에 '${metricLabel(key)}' 값이 있는 실험이 없습니다.` : "아직 결과가 없습니다." }));
+      return;
+    }
+    // series = design. '기타'(4번째 이후 design)는 하나의 회색 그룹
+    const groups = new Map();
+    for (const p of pts) {
+      const c = designColor.get(p.r.design) || "--series-other";
+      const name = c === "--series-other" ? "기타" : p.r.design;
+      if (!groups.has(name)) groups.set(name, { name, color: c, pts: [] });
+      groups.get(name).pts.push(p);
+    }
+    const series = [...groups.values()].sort((a, b) => SLOTS.concat("--series-other").indexOf(a.color) - SLOTS.concat("--series-other").indexOf(b.color));
+    series.forEach(s => s.pts.sort((a, b) => a.x - b.x));
+
+    legend.replaceChildren(...(series.length > 1 ? series.map(s => {
+      const i = el("i"); i.style.background = `var(${s.color})`;
+      return el("span", {}, i, document.createTextNode(s.name));
+    }) : []));
+
+    const W = Math.max(320, box.clientWidth);
+    const H = 300, m = { t: 12, r: series.length > 1 ? 110 : 24, b: 28, l: 56 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+
+    // scales
+    let x0 = Math.min(...pts.map(p => +p.x)), x1 = Math.max(...pts.map(p => +p.x));
+    if (x0 === x1) { x0 -= 864e5 * 3; x1 += 864e5 * 3; }
+    const xpad = (x1 - x0) * 0.03; x0 -= xpad; x1 += xpad;
+    let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+    if (y0 === y1) { const d = Math.abs(y0) * 0.1 || 1; y0 -= d; y1 += d; }
+    const yt = niceTicks(y0, y1, 5);
+    y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
+    const sx = v => m.l + (v - x0) / (x1 - x0) * iw;
+    const sy = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
+
+    const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `${metricLabel(key)} 추이 차트. 같은 값은 아래 표에서 볼 수 있습니다.` });
+    // grid + y ticks
+    for (const t of yt) {
+      root.append(svg("line", { x1: m.l, x2: m.l + iw, y1: sy(t), y2: sy(t), stroke: css(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }));
+      const tx = svg("text", { x: m.l - 8, y: sy(t) + 4, "text-anchor": "end", class: "tick" }); tx.textContent = fmt(t); root.append(tx);
+    }
+    // baseline
+    root.append(svg("line", { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: css("--axis"), "stroke-width": 1 }));
+    // x ticks
+    for (const t of dateTicks(x0, x1, Math.max(2, Math.floor(iw / 90)))) {
+      const tx = svg("text", { x: sx(t), y: H - 8, "text-anchor": "middle", class: "tick" });
+      const d = new Date(t); tx.textContent = `${d.getMonth() + 1}/${d.getDate()}`; root.append(tx);
+    }
+    // crosshair (hidden until hover)
+    const cross = svg("line", { y1: m.t, y2: m.t + ih, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" });
+    root.append(cross);
+
+    // lines + points
+    const surface = css("--surface-1");
+    const pointEls = [];
+    for (const s of series) {
+      const color = css(s.color);
+      if (s.color !== "--series-other" && s.pts.length > 1) {
+        root.append(svg("path", {
+          d: s.pts.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(""),
+          fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round",
+        }));
+      }
+      for (const p of s.pts) {
+        const c = svg("circle", { cx: sx(p.x), cy: sy(p.y), r: 4.5, fill: color, stroke: surface, "stroke-width": 2, tabindex: 0,
+          "aria-label": `${p.r.name}, ${dstr(p.x)}, ${metricLabel(key)} ${fmt(p.y)}` });
+        c.addEventListener("focus", () => showTip(p, s, c));
+        c.addEventListener("blur", hideTip);
+        c.addEventListener("click", () => openRow(p.r.id));
+        root.append(c);
+        pointEls.push({ p, s, c, px: sx(p.x), py: sy(p.y) });
+      }
+    }
+    // direct end labels (series name at last point) — ≤4 series
+    if (series.length > 1 && series.length <= 4) {
+      const labels = series.map(s => { const lp = s.pts[s.pts.length - 1]; return { s, x: sx(lp.x), y: sy(lp.y) }; }).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 15) labels[i].y = labels[i - 1].y + 15;
+      for (const l of labels) {
+        const t = svg("text", { x: l.x + 9, y: l.y + 4, class: "endlabel" });
+        t.textContent = l.s.name.length > 14 ? l.s.name.slice(0, 13) + "…" : l.s.name;
+        root.append(t);
+      }
+    }
+    // hover layer — nearest point in pixel space
+    const hit = svg("rect", { x: m.l - 10, y: m.t - 10, width: iw + 20, height: ih + 20, fill: "transparent" });
+    root.insertBefore(hit, cross);
+    let active = null;
+    const onMove = ev => {
+      const pt = root.getBoundingClientRect();
+      const scale = W / pt.width;
+      const mx = (ev.clientX - pt.left) * scale, my = (ev.clientY - pt.top) * scale;
+      let best = null, bd = Infinity;
+      for (const e of pointEls) { const d = Math.hypot(e.px - mx, e.py - my); if (d < bd) { bd = d; best = e; } }
+      if (best && bd < 60) {
+        if (active !== best) { if (active) active.c.setAttribute("r", 4.5); best.c.setAttribute("r", 6); active = best; }
+        cross.setAttribute("x1", best.px); cross.setAttribute("x2", best.px); cross.setAttribute("visibility", "visible");
+        showTip(best.p, best.s, best.c);
+        root.style.cursor = "pointer";
+      } else leave();
+    };
+    const leave = () => { if (active) active.c.setAttribute("r", 4.5); active = null; cross.setAttribute("visibility", "hidden"); hideTip(); root.style.cursor = ""; };
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", leave);
+    root.addEventListener("click", ev => { if (active && ev.target === hit) openRow(active.p.r.id); });
+
+    tip = el("div", { class: "tooltip", hidden: "" });
+    box.replaceChildren(root, tip);
+
+    if (!ro) { ro = new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; renderChart(filtered()); } }); ro.observe(box); }
+  }
+  let tip, lastW = 0;
+  function showTip(p, s, c) {
+    const key = state.metric;
+    const i = el("i"); i.style.background = `var(${s.color})`;
+    tip.replaceChildren(
+      el("div", { class: "v" }, i, document.createTextNode(fmt(p.y))),
+      el("div", { class: "l", text: metricLabel(key) }),
+      el("div", { text: p.r.name, style: "margin-top:4px;font-weight:600" }),
+      el("div", { class: "l", text: `${dstr(p.x)} · ${p.r.design}${p.r.board ? " · " + p.r.board : ""}` }),
+      el("div", { style: "margin-top:4px" }, statusBadge(p.r.status)),
+    );
+    tip.hidden = false;
+    const box = $("chart").getBoundingClientRect(), r = c.getBoundingClientRect();
+    let left = r.left + r.width / 2 - box.left;
+    const half = tip.offsetWidth / 2;
+    left = Math.max(half, Math.min(box.width - half, left));
+    tip.style.left = left + "px";
+    tip.style.top = (r.top - box.top) + "px";
+  }
+  function hideTip() { if (tip) tip.hidden = true; }
+
+  function niceTicks(a, b, n) {
+    const span = b - a, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => span / s <= n) || 10 * mag;
+    const out = [];
+    for (let v = Math.floor(a / step) * step; v <= b + step * 0.5; v += step) out.push(+v.toFixed(10));
+    if (out[out.length - 1] < b) out.push(+(out[out.length - 1] + step).toFixed(10));
+    return out;
+  }
+  function dateTicks(a, b, n) {
+    const day = 864e5, spanDays = (b - a) / day;
+    const step = [1, 2, 3, 7, 14, 30, 60, 90, 180, 365].find(s => spanDays / s <= n) || 365;
+    const start = new Date(a); start.setHours(0, 0, 0, 0);
+    const out = [];
+    for (let t = +start; t <= b; t += step * day) if (t >= a) out.push(t);
+    return out;
+  }
+
+  // ---------- table ----------
+  function renderTable(rows) {
+    const cols = [
+      { key: "status", label: "Status", get: r => r.status },
+      { key: "date", label: "Date", get: r => r.date ? +r.date : -Infinity },
+      { key: "name", label: "Name", get: r => r.name.toLowerCase() },
+      { key: "design", label: "Design", get: r => r.design },
+      { key: "board", label: "Board", get: r => r.board },
+      { key: "tags", label: "Tags", get: r => r.tags.join(",") },
+      ...metricKeys.map(k => ({ key: "m:" + k, label: metricLabel(k), num: true, get: r => (k in r.metrics ? r.metrics[k] : null) })),
+    ];
+    const col = cols.find(c => c.key === state.sortKey) || cols[1];
+    const sorted = [...rows].sort((a, b) => {
+      const va = col.get(a), vb = col.get(b);
+      if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+      return (va < vb ? -1 : va > vb ? 1 : 0) * state.sortDir;
+    });
+
+    const thead = $("tbl").tHead;
+    thead.replaceChildren(el("tr", {}, ...cols.map(c => {
+      const b = el("button", { type: "button", text: c.label + (c.key === state.sortKey ? (state.sortDir > 0 ? " ▲" : " ▼") : "") });
+      b.addEventListener("click", () => {
+        if (state.sortKey === c.key) state.sortDir *= -1; else { state.sortKey = c.key; state.sortDir = c.num || c.key === "date" ? -1 : 1; }
+        render();
+      });
+      const th = el("th", { class: c.num ? "num" : "", scope: "col" }, b);
+      if (c.key === state.sortKey) th.setAttribute("aria-sort", state.sortDir > 0 ? "ascending" : "descending");
+      return th;
+    })));
+
+    const tbody = $("tbl").tBodies[0];
+    if (!sorted.length) { tbody.replaceChildren(el("tr", {}, el("td", { colspan: cols.length, class: "muted", text: "조건에 맞는 결과가 없습니다." }))); return; }
+    const frag = [];
+    for (const r of sorted) {
+      const tr = el("tr", { class: "row", tabindex: 0, "data-id": r.id, "aria-expanded": state.open.has(r.id) ? "true" : "false" },
+        el("td", {}, statusBadge(r.status)),
+        el("td", { class: "num", text: dstr(r.date) }),
+        el("td", { text: r.name, style: "font-weight:600" }),
+        el("td", {}, (() => { const s = el("span"); const i = el("i", { style: `display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle;background:var(${designColor.get(r.design) || "--series-other"})` }); s.append(i, document.createTextNode(r.design)); return s; })()),
+        el("td", { text: r.board || "—", class: r.board ? "" : "muted" }),
+        el("td", {}, ...r.tags.map(t => el("span", { class: "tag", text: t }))),
+        ...metricKeys.map(k => el("td", { class: "num" + (k in r.metrics ? "" : " muted"), text: fmt(r.metrics[k]) })),
+      );
+      const toggle = () => { state.open.has(r.id) ? state.open.delete(r.id) : state.open.add(r.id); renderTable(filtered()); };
+      tr.addEventListener("click", toggle);
+      tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      frag.push(tr);
+      if (state.open.has(r.id)) {
+        const td = el("td", { colspan: cols.length, class: "detail" });
+        td.append(r.notes ? el("pre", { text: r.notes }) : el("div", { class: "muted", text: "메모 없음" }));
+        const links = r.links.map(l => {
+          const url = safeUrl(typeof l === "string" ? l : l && l.url);
+          if (!url) return null;
+          return el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: (l && l.label) || url });
+        }).filter(Boolean);
+        if (links.length) td.append(el("div", {}, ...links));
+        td.append(el("div", { class: "file", text: `파일: _data/results/${r.id}.*` }));
+        frag.push(el("tr", { class: "detail" }, td));
+      }
+    }
+    tbody.replaceChildren(...frag);
+  }
+  function openRow(id) {
+    state.open.add(id);
+    renderTable(filtered());
+    const tr = document.querySelector(`tr.row[data-id="${CSS.escape(id)}"]`);
+    if (tr) { tr.scrollIntoView({ behavior: "smooth", block: "center" }); tr.focus({ preventScroll: true }); }
+  }
+
+  // ---------- controls ----------
+  $("range").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.days = +b.dataset.days;
+    [...$("range").children].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    render();
+  });
+  $("f-design").addEventListener("change", e => { state.design = e.target.value; render(); });
+  $("f-board").addEventListener("change", e => { state.board = e.target.value; render(); });
+  $("f-status").addEventListener("change", e => { state.status = e.target.value; render(); });
+  $("f-q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  $("metric").addEventListener("change", e => { state.metric = e.target.value; localStorage.setItem("fpga.metric", state.metric); renderChart(filtered()); });
+
+  // theme toggle: auto → light → dark
+  const themes = ["auto", "light", "dark"], tnames = { auto: "자동", light: "라이트", dark: "다크" };
+  const applyTheme = t => {
+    if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+    $("theme").textContent = "테마: " + tnames[t];
+  };
+  let theme = localStorage.getItem("fpga.theme") || "auto";
+  applyTheme(theme);
+  $("theme").addEventListener("click", () => {
+    theme = themes[(themes.indexOf(theme) + 1) % 3]; localStorage.setItem("fpga.theme", theme); applyTheme(theme); render();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
+
+  load().catch(err => {
+    $("updated").textContent = "결과를 불러오지 못했습니다";
+    $("chart").replaceChildren(el("div", { class: "empty", text: "results.json 로드 실패: " + err.message }));
+  });
+})();
+</script>
+</body>
+</html>

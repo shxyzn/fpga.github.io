@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /results.json
+---
+[{% for r in site.data.results %}{"id": {{ r[0] | jsonify }}, "data": {{ r[1] | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
