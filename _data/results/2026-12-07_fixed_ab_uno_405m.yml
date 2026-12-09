@@ -1,0 +1,18 @@
+name: "Fixed A/B UNO Q per-call SSH (405.8M items)"
+date: 2026-12-07
+design: "fixed_ab"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["board", "uno", "ssh_per_call", "crossing"]
+metrics:
+  input_items: 405801340
+  verified_trials: 50
+  decision_p50_s: 4.1055
+  total_keep_a_s: 9.1580
+  total_immediate_b_s: 6.8618
+  total_forced_ab_s: 7.1245
+  total_adaptive_s: 11.1996
+  total_preload_b_s: 3.1500
+notes: |
+  PC와 동일 시드 10쌍 비교(5전략 × 10회 = 50회 정답 일치).
+  적응형 − A 유지 p50 차이 +2.0382초. B 전환으로 약 2초를 아꼈으나 매번 SSH 접속에 드는 판단 지연(약 4.106초)이 더 커 적응형이 A 유지보다 느렸음.
