@@ -1,0 +1,19 @@
+name: "Fixed A/B UNO Q persistent SSH (405.8M items)"
+date: 2026-12-09
+design: "fixed_ab"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: ["board", "uno", "persistent_ssh"]
+metrics:
+  input_items: 405801340
+  verified_trials: 50
+  switch_s: 3.721
+  decision_p50_s: 0.091
+  total_keep_a_s: 9.1987
+  total_immediate_b_s: 6.8793
+  total_forced_ab_s: 7.1043
+  total_adaptive_s: 7.2266
+  total_preload_b_s: 3.1604
+notes: |
+  12/7 매번 SSH 접속 방식 대비 판단 지연 p50이 4.106초에서 0.091초로 감소.
+  동일 시드 10쌍 기준 시드별 단축 시간 p50은 3.983초(최초 연결·종료 비용 포함 10회 합계 112.093초 → 76.564초). 단, 12/7과 12/9 서로 다른 날에 측정한 비교라는 한계가 있음.
