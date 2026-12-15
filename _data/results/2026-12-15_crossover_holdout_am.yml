@@ -1,0 +1,20 @@
+name: "새 입력 검증 · 오전 1차 세션"
+date: 2026-12-15
+design: "fixed_ab_crossover"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, uno, crossover, holdout]
+metrics:
+  verified_trials: 180
+  matched_groups: 30
+  switch_s: 3.764893
+  net_ssh_saved_s: 22.231209
+notes: |
+  09:32 KST에 5개 크기 × 새 시드 6개 × 6가지 방식의 정답 검증을 완료했다. 오후 세션은 별도다.
+  연결 유지 3억 개는 A보다 5/6쌍 빨랐고 차이 p95는 +5.6ms였다.
+  새 연결 3억 5,500만 개는 6/6쌍 빨랐고 차이 p95는 −161ms였다.
+links:
+  - label: "오전 검증 해석과 한계"
+    url: "./reports/2026-12-15/"
+  - label: "같은 입력끼리 비교한 CSV"
+    url: "./reports/2026-12-15/crossover.csv"

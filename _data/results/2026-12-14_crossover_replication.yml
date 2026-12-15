@@ -1,0 +1,20 @@
+name: "회로 교체 · 3일간 6개 세션 반복"
+date: 2026-12-14
+design: "fixed_ab_crossover"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, uno, crossover, paired]
+metrics:
+  verified_trials: 2376
+  matched_groups: 396
+  switch_s: 3.763097
+  net_ssh_saved_s: 331.985817
+notes: |
+  12월 12~14일에 11개 크기 × 36개 시드 × 6가지 방식을 비교했다.
+  A 유지와 비교해 연결 유지 시 3억 개, 새 연결 시 3억 5,500만 개부터 정해 둔 조건을 충족했다.
+  연결 유지로 매번 새로 연결할 때보다 총 331.99초를 절감했다. 접속·종료 6회분을 반영했다.
+links:
+  - label: "회로 교체 기준과 그래프"
+    url: "./reports/2026-12-15/"
+  - label: "세션별 CSV"
+    url: "./reports/2026-12-15/sessions.csv"

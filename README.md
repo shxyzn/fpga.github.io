@@ -2,6 +2,16 @@
 
 FPGA 실험 결과를 기록하고 추이를 모니터링하는 GitHub Pages 사이트입니다.
 
+## 실험 분석
+
+**[2026년 12월 15일 오전 · 회로 교체와 데이터 전송](reports/2026-12-15/index.md)**
+
+Mizar-Z7과 UNO Q에서 검증한 8,316회 실측을 정리했습니다. 회로를 바꾸면 유리해지는 입력 크기, SSH 연결 비용, 새 입력에서의 재현 여부를 확인할 수 있습니다.
+
+[그래프](reports/2026-12-15/crossover.png) · [입력 크기별 비교](reports/2026-12-15/crossover.csv) · [세션별 비용](reports/2026-12-15/sessions.csv) · [버퍼 전송](reports/2026-12-15/buffer.csv)
+
+## 실험 모니터
+
 - 사이트 주소: **https://shxyzn.github.io/fpga.github.io/**
 - 별도 빌드 도구 없음 — GitHub Pages(Jekyll)가 `_data/results/` 의 파일들을 모아 `results.json` 을 만들고, `index.html` 이 그걸 읽어 표/차트로 보여줍니다.
 

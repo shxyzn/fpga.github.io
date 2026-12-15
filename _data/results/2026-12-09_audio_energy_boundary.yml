@@ -1,0 +1,13 @@
+name: "변화 에너지 · 회로 교체 경계 탐색"
+date: 2026-12-09
+design: "audio_energy_switch"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, generated, crossover]
+metrics:
+  verified_trials: 100
+  matched_groups: 20
+notes: |
+  1,200개와 2,300개에서 입력 크기별 10쌍을 비교했다. FPGA 80회와 CPU 20회가 일치했다.
+  강제 교체 시간에서 1레인 유지 시간을 뺀 중앙값은 각각 +1.338초와 −0.475초였다.
+  2,300개에서도 차이의 95백분위수는 +3.366초였다.

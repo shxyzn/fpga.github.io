@@ -1,0 +1,18 @@
+name: "회로 교체 · 8개 입력 크기 탐색"
+date: 2026-12-09
+design: "fixed_ab_crossover"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, uno, crossover, prior]
+metrics:
+  verified_trials: 576
+  matched_groups: 96
+  switch_s: 3.759188
+  net_ssh_saved_s: 83.860646
+notes: |
+  입력 크기마다 12개 시드에서 6가지 방법을 대조했다.
+  2억 8,300만 개에서 연결 유지가 A보다 12쌍 모두 빨랐다. 이후 3일 반복에서는 36쌍 중 28쌍이 빨랐다.
+  절감 합계는 매번 새로 연결할 때와 비교했으며 연결 유지의 시작·종료 비용을 포함한다.
+links:
+  - label: "탐색과 반복 결과 비교"
+    url: "./reports/2026-12-15/"

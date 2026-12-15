@@ -1,0 +1,13 @@
+name: "UNO Q · 같은 날 SSH 연결 방식 비교"
+date: 2026-12-09
+design: "fixed_ab_ssh"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, uno, ssh, paired]
+metrics:
+  verified_trials: 120
+  matched_groups: 20
+notes: |
+  입력 298,168,860개와 405,801,340개에서 각각 10개 시드로 여섯 방식을 비교했다.
+  새 연결 대비 연결 유지의 작업 시간 절감 중앙값은 각각 0.870초와 0.700초였다.
+  유지 연결의 접속과 종료는 별도 측정했다.

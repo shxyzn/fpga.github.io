@@ -1,0 +1,18 @@
+name: "버퍼 전송 · 3일간 샘플 크기와 묶음 비교"
+date: 2026-12-12
+design: "audio_energy_buffer"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, generated, buffer, vio]
+metrics:
+  verified_trials: 5760
+  matched_groups: 1440
+notes: |
+  12월 10~12일에 5개 입력 크기마다 288묶음씩 네 가지 FPGA 방식을 검증했다. CPU 1,440회는 별도다.
+  4,096개에서 4개씩 바로 처리하면 중앙값 5.242초, 최대 12개씩 버퍼로 보내면 1.756초였다.
+  미리 적재한 데이터를 다시 처리하면 약 4.16ms, Python CPU는 1.60ms였다.
+links:
+  - label: "전송 비용 분석"
+    url: "./reports/2026-12-15/"
+  - label: "입력 크기별 CSV"
+    url: "./reports/2026-12-15/buffer.csv"

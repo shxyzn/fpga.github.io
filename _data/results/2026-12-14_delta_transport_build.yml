@@ -1,0 +1,21 @@
+name: "차분 압축 전송 · RTL 시뮬레이션과 50MHz 구현"
+date: 2026-12-14
+design: "audio_energy_delta_transport"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [build, rtl, buffer, compression]
+metrics:
+  lut: 2192
+  ff: 3282
+  bram: 2
+  dsp: 8
+  wns_ns: 2.691
+  whs_ns: 0.043
+  tns_ns: 0
+notes: |
+  최대 36개 샘플의 차분 전송을 시험했다. RTL 2,778프레임과 추가 예비 대조 48쌍(6,464프레임)을 통과했다.
+  Vivado 2025.2 구현 후 설계 규칙 오류 0건, 중대 경고 0건, 일반 경고 35건이다.
+  실제 보드의 전송 시간은 후속 검증 대상이다.
+links:
+  - label: "압축 후보의 검증 범위"
+    url: "./reports/2026-12-15/"

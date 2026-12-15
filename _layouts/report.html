@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+  <style>
+    :root { color-scheme: light dark; --text: #182a39; --sub: #536575; --paper: white; --border: #dfe6ec; --link: #065fa7; --band: #f2f6fa; }
+    @media (prefers-color-scheme: dark) {
+      :root { --text: #e7edf4; --sub: #adbdcf; --paper: #111820; --border: #384657; --link: #8bc8ff; --band: #1c2936; }
+    }
+    body { margin: 0; color: var(--text); background: var(--paper); font: 16px/1.8 system-ui, "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+    main { max-width: 860px; margin: auto; padding: 26px clamp(16px, 5vw, 48px) 64px; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: .92rem; }
+    a { color: var(--link); text-underline-offset: 4px; }
+    h1, h2 { line-height: 1.38; letter-spacing: -.035em; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); margin: 1em 0 .45em; }
+    h2 { font-size: 1.4rem; margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--border); }
+    img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+    th, td { white-space: nowrap; padding: 7px 13px; border-bottom: 1px solid var(--border); }
+    th { background: var(--band); }
+    blockquote { margin: 1.4em 0; padding: .1em 1em; border-left: 3px solid var(--link); background: var(--band); }
+    li { margin-bottom: .65em; }
+    code { color: var(--sub); }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="실험 기록"><a href="../../">← 실험 모니터</a><a href="../../guide/">실험 공부 가이드</a></nav>
+    <article>{{ content }}</article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+name: "생성 회로 · 절대 차분 예비 검증"
+date: 2026-12-09
+design: "absolute_delta"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, generated, smoke]
+metrics:
+  verified_trials: 6
+notes: |
+  4레인 절대 차분 회로에 17개와 257개 입력을 각각 3회 보냈다.
+  설계 식별자와 누적 결과를 확인한 실물 예비 시험이다.

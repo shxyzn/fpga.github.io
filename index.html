@@ -159,6 +159,7 @@ layout: null
       <p class="sub">{{ site.description }} · <span id="updated">불러오는 중…</span></p>
     </div>
     <div class="header-actions">
+      <a class="nav-btn" href="./reports/2026-12-15/">12월 15일 실험 분석</a>
       <a class="nav-btn" href="./guide/">실험 공부 가이드 (AI 연구자용)</a>
       <button id="theme" type="button" aria-label="테마 전환">테마: 자동</button>
     </div>
@@ -225,6 +226,9 @@ layout: null
     fmax_mhz: "Fmax (MHz)", wns_ns: "WNS (ns)", tns_ns: "TNS (ns)", whs_ns: "WHS (ns)",
     power_w: "Power (W)", latency_cycles: "Latency (cycles)", latency_us: "Latency (µs)",
     throughput_gbps: "Throughput (Gbps)", accuracy: "Accuracy",
+    verified_trials: "검증 횟수", input_items: "입력 수", decision_p50_s: "판단 중앙값 (초)",
+    switch_s: "회로 교체 (초)", net_ssh_saved_s: "연결 유지 절감 합계 (초)",
+    matched_groups: "동일 입력 묶음", cpu_us: "CPU (µs)",
   };
   const metricLabel = k => METRIC_LABELS[k] || k;
 
