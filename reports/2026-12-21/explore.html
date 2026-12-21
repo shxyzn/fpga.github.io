@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회로 선택 실측 비교 · Mizar-Z7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173146;background:#eef3f5;font:16px/1.7 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:880px;margin:auto;padding:22px 16px 56px}a{color:#06665b;text-underline-offset:4px}nav{display:flex;gap:20px;flex-wrap:wrap}
+article{background:white;border-radius:16px;padding:clamp(16px,4vw,36px);margin:18px 0;box-shadow:0 3px 14px #1236a009}
+h1,h2{letter-spacing:-.04em;line-height:1.35;margin:8px 0 16px}h1{font-size:clamp(26px,4vw,34px)}h2{font-size:24px}
+small,.muted{color:#52697a;font-size:14px}header{padding:28px 0 0}header small{letter-spacing:.06em;color:#06665b;font-weight:700}
+.controls{display:flex;gap:14px;flex-wrap:wrap}label{display:block;font-weight:600}
+select{display:block;color:#173146;border:1px solid #7993a4;background:white;font:inherit;padding:6px 12px;border-radius:6px;max-width:100%}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}.stats div{flex:1 1 160px;background:#eff5f7;padding:12px 16px;border-radius:8px}
+b{display:block;font-size:23px;letter-spacing:-.03em}b,output,.num{font-variant-numeric:tabular-nums}
+.line{display:grid;grid-template-columns:66px 1fr 93px;gap:10px;align-items:center;font-size:14px}
+.axis{height:23px;position:relative;background:linear-gradient(to right,#ffefe8 49.8%,#8699a4 49.8%,#8699a4 50.2%,#e4f5f2 50.2%)}
+.axis i{position:absolute;height:13px;top:5px;border-radius:2px;background:#087565}.axis .neg{background:#aa4b24}
+.num{text-align:right}.key{margin:16px 0 6px;text-align:center;font-size:14px}.pos{color:#087565}.loss{color:#9c411e}
+h3{font-size:16px;margin:15px 0 4px}#alert{color:#923c28}.range{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+input{accent-color:#08665b;flex:1;min-width:130px}button{border:1px solid #789094;border-radius:6px;color:#174438;background:white;font:inherit;padding:3px 12px;cursor:pointer}
+button:hover{background:#f0f7f6}output{font-size:20px;font-weight:bold;min-width:55px}footer{font-size:14px}
+@media(max-width:540px){.stats{gap:6px}.stats div{flex-basis:118px;padding:8px}.line{grid-template-columns:48px 1fr 72px;gap:5px;font-size:12px}b{font-size:19px}}
+</style></head>
+<body>
+<main>
+<nav><a href="./">← 종합 보고서</a><a href="methods.html">측정 방법</a><a href="early-pairs.csv">선택 시점 CSV</a><a href="switch-pairs.csv">교체 CSV</a></nav>
+<header><small>MIZAR-Z7　/　2026년 12월 12~18일</small><h1>회로를 언제 바꾸면 더 빨랐을까?</h1>입력 크기와 시작 조건을 바꿔 두 실험의 기록을 살펴보세요. 모든 비교는 같은 입력끼리 짝지었습니다.</header>
+<p id="alert" role="status">측정 기록을 읽고 있습니다.</p>
+<div id="panels" hidden>
+<article>
+<small>01　 12월 18일 · 새 입력 224쌍</small>
+<h2>첫 블록을 계산하기 전에 회로를 고르면</h2>
+<p>두 방식 모두 A로 시작합니다. 기존 PC는 첫 블록을 처리한 뒤, 선결정은 그 전에 B로 바꿀지를 정합니다. 2억 6천만 개가 사전에 정한 주 비교입니다.</p>
+<div class="controls"><label>입력 수<select id="size"></select></label>
+<label>회차<select id="visit"><option value="0">오전과 오후</option><option value="7">오전</option><option value="8">오후</option></select></label></div>
+<div class="stats" id="firstStats" aria-live="polite"></div>
+<div class="key"><span class="loss">← 기존 PC가 빠름</span>　0　<span class="pos">선결정이 빠름 →</span></div>
+<div id="bars"></div>
+<p class="muted" id="firstNote"></p>
+</article>
+<article>
+<small>02　 12월 12~15일 · 별도 실험 456쌍</small>
+<h2>B가 이미 올라가 있다는 가정을 바꾸면</h2>
+<p>기존 PC는 A에서 시작합니다. B의 최초 적재 시간 중 얼마를 B의 작업 시간에 더할지 정하세요. 0%는 B가 준비된 상태의 실측입니다. 100%는 각 시행의 B 적재 비용을 모두 더한 사후 계산입니다.</p>
+<label>자료 범위<select id="phase"><option value="both">전체 456쌍</option><option value="train">반복 측정 396쌍</option><option value="holdout">새 입력 60쌍</option></select></label>
+<label for="cost" style="margin-top:15px">B 최초 적재 비용 반영 비율</label>
+<div class="range"><input type="range" id="cost" min="0" max="100" value="0" step="1"><output for="cost" id="rate">0%</output><button type="button" data-rate="0">제외</button><button type="button" data-rate="100">전액 반영</button></div>
+<div class="stats" id="secondStats" aria-live="polite"></div>
+<p class="muted">절감 시간은 각 쌍에서 기존 PC 시간에서 B 작업 시간과 반영한 적재 비용을 뺀 값입니다. 중간 비율은 비용 가정에 따른 변화만 보여 줍니다. 실제 연속 작업 중의 재구성 시간과 다를 수 있습니다.</p>
+</article>
+</div>
+<footer>날짜와 실험마다 비교 조건이 다릅니다. 두 실험의 시간을 합산하지 않습니다. <a href="./">전체 해석 보기</a></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+async function read(name, count) {
+  const response = await fetch(name);
+  if (!response.ok) throw Error(name);
+  // The two export formats use unquoted ASCII identifiers and numbers.
+  const lines = (await response.text()).trim().split(/\r?\n/);
+  const keys = lines.shift().split(",");
+  if (lines.length !== count) throw Error("row count");
+  return lines.map(line => {
+    const values = line.split(",");
+    if (values.length !== keys.length || /["<>]/.test(line)) throw Error("schema");
+    return Object.fromEntries(keys.map((key,i) => [key,values[i]]));
+  });
+}
+function quantile(values,p) {
+  const a = [...values].sort((x,y)=>x-y);
+  const pos=(a.length-1)*p, low=Math.floor(pos), high=Math.ceil(pos);
+  return a[low]+(a[high]-a[low])*(pos-low);
+}
+const signed = n => (n>0?"+":"")+n.toFixed(1)+"ms";
+function stats(id,label,gains) {
+  if (!gains.length || !gains.every(Number.isFinite)) throw Error("invalid times");
+  const cells=[[label+" 승수",gains.filter(n=>n>0).length+" / "+gains.length],
+    ["절감 중앙값",signed(quantile(gains,.5))],["손실 p95",signed(quantile(gains.map(n=>-n),.95))]];
+  el(id).innerHTML=cells.map(([k,v])=>"<div><small>"+k+"</small><b>"+v+"</b></div>").join("");
+}
+async function init() {
+  const [all,sw]=await Promise.all([read("early-pairs.csv",896),read("switch-pairs.csv",572)]);
+  const confirm=all.filter(r=>r.phase==="confirm");
+  const sizes=[...new Set(confirm.map(r=>+r.n))].sort((a,b)=>a-b);
+  for (const n of sizes) el("size").add(new Option(n.toLocaleString("ko-KR")+"개",n));
+  el("size").value="260000000";
+  function first() {
+    const matching=confirm.filter(r=>r.n===el("size").value && (!+el("visit").value || r.visit===el("visit").value));
+    const gains=matching.map(r=>1000*(r.pc_s-r.early_s));
+    stats("firstStats","선결정",gains);
+    let out="",prev="";
+    matching.forEach((r,i)=>{
+      if(prev!==r.visit) out+="<h3>"+(r.visit==="7"?"오전":"오후")+"</h3>";
+      prev=r.visit;
+      const gain=gains[i], w=50*Math.abs(gain)/750;
+      out+='<div class="line"><span>반복 '+(+r.rep%8+1)+'</span><div class="axis"><i class="'+(gain<0?'neg':'')+'" style="width:'+w+'%;'+(gain<0?'right':'left')+':50%"></i></div><span class="num">'+signed(gain)+'</span></div>';
+    });
+    el("bars").innerHTML=out;
+    const lane=x=>x==="4"?"B":"A";
+    el("firstNote").textContent="최종 회로는 선결정 "+lane(matching[0].early_lane)+", 기존 PC "+lane(matching[0].late_lane)+"입니다. 막대 범위는 ±750ms로 고정했습니다. 반복 번호는 짝을 구별하기 위한 번호입니다. 손실 p95는 느린 몇 번에 민감합니다.";
+  }
+  function second() {
+    const phase=el("phase").value,rate=+el("cost").value;
+    const group=sw.filter(r=>["train","holdout"].includes(r.stage) && (phase==="both"||phase===r.stage));
+    el("rate").textContent=rate+"%";
+    stats("secondStats","B",group.map(r=>1000*(r.pc_s-r.warm4_s-rate/100*r.B_load_s)));
+  }
+  el("size").onchange=el("visit").onchange=first;
+  el("cost").oninput=el("phase").onchange=second;
+  for(const button of document.querySelectorAll("[data-rate]")) button.onclick=()=>{el("cost").value=button.dataset.rate;second()};
+  first();second();el("panels").hidden=false;el("alert").hidden=true;
+}
+init().catch(()=>{el("alert").textContent="비교 자료를 불러올 수 없습니다. GitHub Pages에서 열거나 위의 CSV 링크를 이용해 주세요."});
+</script>
+</body></html>

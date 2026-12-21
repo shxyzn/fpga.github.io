@@ -6,7 +6,8 @@ status: pass
 tags: ["board", "generated", "stage_d"]
 metrics:
   input_items: 257
-  verified_trials: 50
+  verified_trials: 40
+  cpu_trials: 10
   cpu_us: 154.75
   total_preload_b_s: 0.3443
   total_keep_a_s: 1.3633

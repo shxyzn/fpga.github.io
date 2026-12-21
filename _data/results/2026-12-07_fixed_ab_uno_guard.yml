@@ -1,0 +1,16 @@
+name: "UNO Q 연결 환경에서 원격 요청 생략 확인"
+date: 2026-12-07
+design: "fixed_ab"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, pilot, guard]
+metrics:
+  verified_trials: 300
+  matched_groups: 60
+  remote_calls: 0
+notes: |
+  예비 시험으로 입력 크기 6개에 각각 10회, 다섯 방식을 실행했다. 적응형 60회 모두 원격 판단을 요청하기 전에 A를 유지했다.
+  입력 상한 1억 6천만 개에서 전환 경계의 양쪽을 측정하지 못했다. 이후의 실제 원격 판단과 구분한다.
+links:
+  - label: "실험 연표"
+    url: "./reports/2026-12-21/methods.html"

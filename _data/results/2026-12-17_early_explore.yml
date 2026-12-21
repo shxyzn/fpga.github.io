@@ -1,0 +1,20 @@
+name: "회로 선택 시점 · 탐색 6회차"
+date: 2026-12-17
+design: "fixed_ab_early"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, uno, early, explore]
+metrics:
+  verified_trials: 5376
+  matched_groups: 672
+  early_wins: 562
+  early_gain_s: 122.820185
+  primary_gain_ms: 167.7691
+notes: |
+  12월 15일 저녁부터 17일까지 회차 시작 시 교체 비용을 보정했다. 첫 회차의 두 차례 중단 후 완료된 묶음만 보존했다.
+  승수와 합계 절감은 이 구간의 입력 크기 14개 전체에서 기존 PC와 비교했다. 각 묶음에서 8가지 방식을 검증했다.
+links:
+  - label: "회로 선택과 전송 비용 종합 보고서"
+    url: "./reports/2026-12-21/"
+  - label: "입력 묶음별 시간 CSV"
+    url: "./reports/2026-12-21/early-pairs.csv"

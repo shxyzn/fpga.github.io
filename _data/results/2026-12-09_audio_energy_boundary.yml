@@ -5,7 +5,8 @@ board: "Mizar-Z7 R12 (xc7z020clg400-1)"
 status: pass
 tags: [board, generated, crossover]
 metrics:
-  verified_trials: 100
+  verified_trials: 80
+  cpu_trials: 20
   matched_groups: 20
 notes: |
   1,200개와 2,300개에서 입력 크기별 10쌍을 비교했다. FPGA 80회와 CPU 20회가 일치했다.

@@ -4,6 +4,14 @@ FPGA 실험 결과를 기록하고 추이를 모니터링하는 GitHub Pages 사
 
 ## 실험 분석
 
+**[2026년 12월 21일 종합 보고서 · 회로 선택을 앞당겨 줄인 37초는 어디서 왔나](reports/2026-12-21/index.md)**
+
+12월 18일까지 마친 본 측정 **15,664회**를 정리했습니다. 새 입력 224쌍 중 186쌍에서 첫 블록 전에 결정한 쪽이 빨랐고, 총시간은 2.50% 줄었습니다. 양쪽 모두 빠른 회로 B를 선택한 구간이 순절감의 86.1%를 차지했습니다. B의 최초 적재 비용, CPU 대조와 원격 요청 비용을 별도 분석했습니다.
+
+[입력 크기와 적재 비용을 바꿔 보기](https://shxyzn.github.io/fpga.github.io/reports/2026-12-21/explore.html) · [연표와 데이터 사전](reports/2026-12-21/methods.md) · [비교 자료 7개와 검산 코드](reports/2026-12-21/)
+
+저장소 루트에서 `python reports/2026-12-21/verify.py`를 실행하면 공개한 CSV만으로 비교 통계와 모형 집계를 대조합니다. 초기 비교 1,751회와 CPU·시뮬레이션은 본 측정 합계에서 제외했습니다. 12월 15일 보고서의 8,496회는 위 합계에 포함됩니다.
+
 **[2026년 12월 15일 최종 · 회로 교체와 데이터 전송](reports/2026-12-15/index.md)**
 
 Mizar-Z7과 UNO Q에서 검증한 8,496회 실측을 정리했습니다. 새 입력 3억 개에서 연결을 유지하면 12회 중 11회 빨랐습니다. [오전·오후 검증 결과](reports/2026-12-15/holdout.csv)에는 승수와 시간 차이, 가장 느렸던 시행의 응답 시간이 담겨 있습니다.
@@ -53,7 +61,7 @@ python3 scripts/new_result.py "FIR pipelined v2" --design fir_filter --board ZCU
 git add _data/results && git commit -m "result: FIR pipelined v2" && git push
 ```
 
-`_data/results/` 안의 `2026-12-0*` 예시 파일들은 지워도 됩니다.
+`_data/results/`에는 실제 실험 기록이 들어 있습니다. 예비 검증과 본 측정의 범위는 [실험 연표](reports/2026-12-21/methods.md)를 참고하세요.
 
 ## 로컬 미리보기 (선택)
 
