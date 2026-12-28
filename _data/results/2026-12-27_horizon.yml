@@ -1,0 +1,16 @@
+name: "반복 횟수와 분할에 따른 교체 시점"
+date: 2026-12-27
+design: "fixed_ab_resident"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, H, paired]
+metrics:
+  verified_trials: 23520
+  matched_groups: 600
+notes: |
+  12월 23~27일 10회차. A에서 시작한 같은 3억 개를 두 작업으로 나눴을 때 누적 기준은 최초부터 B를 쓸 때와 달리 A 유지에 40쌍 모두 졌다.
+links:
+  - label: "12월 28일 종합 분석"
+    url: "./reports/2026-12-28/"
+  - label: "같은 입력의 비교 자료"
+    url: "./reports/2026-12-28/traces.csv"

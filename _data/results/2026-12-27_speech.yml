@@ -1,0 +1,19 @@
+name: "실제 발화 336개에서 차분 전송 비교"
+date: 2026-12-27
+design: "audio_energy_delta_transport"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, P2b, paired]
+metrics:
+  verified_trials: 672
+  matched_groups: 336
+  test_pairs: 96
+  test_speakers: 40
+  test_gain_pct: 2.8700
+notes: |
+  개발용 240개와 확인용 96개의 화자가 겹치지 않는다. 절감률은 확인용 발화만 합산했다. 업로드 수가 같은 71쌍에서도 두 번째 실행이 50회 빨랐다.
+links:
+  - label: "12월 28일 종합 분석"
+    url: "./reports/2026-12-28/"
+  - label: "같은 입력의 비교 자료"
+    url: "./reports/2026-12-28/speech.csv"

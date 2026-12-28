@@ -1,0 +1,18 @@
+name: "제어 명령 묶음과 대기 비용"
+date: 2026-12-27
+design: "fixed_ab_commands"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, P1, paired]
+metrics:
+  verified_trials: 672
+  matched_groups: 336
+  grouped_wins: 336
+  grouped_gain_pct: 17.7804
+notes: |
+  첫 블록은 그대로 두고 나머지 요청을 묶었다. 전체 절감의 91.41%가 Tcl 명령 내부 시간 밖에서 발생했다. 전체 14회차의 합산 시간으로 계산했다.
+links:
+  - label: "12월 28일 종합 분석"
+    url: "./reports/2026-12-28/"
+  - label: "같은 입력의 비교 자료"
+    url: "./reports/2026-12-28/commands.csv"

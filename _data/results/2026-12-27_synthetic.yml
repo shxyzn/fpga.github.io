@@ -1,0 +1,18 @@
+name: "합성 입력 네 패턴의 차분 전송"
+date: 2026-12-27
+design: "audio_energy_delta_transport"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, P2a, paired]
+metrics:
+  verified_trials: 1792
+  matched_groups: 896
+  test_pairs: 256
+  test_gain_pct: 38.4975
+notes: |
+  전체 14회차의 정답을 확인했다. 절감률은 마지막 4회차의 새 시드 256쌍을 기준으로 집계했다. 전송 수가 그대로인 112쌍에서는 0.24% 더 걸렸다.
+links:
+  - label: "12월 28일 종합 분석"
+    url: "./reports/2026-12-28/"
+  - label: "같은 입력의 비교 자료"
+    url: "./reports/2026-12-28/synthetic.csv"

@@ -1,0 +1,16 @@
+name: "작업 사이에 회로 유지 · 초기 회로 대조"
+date: 2026-12-22
+design: "fixed_ab_resident"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: pass
+tags: [board, P0, paired]
+metrics:
+  verified_trials: 736
+  matched_groups: 40
+notes: |
+  12월 21~22일 4회차에 같은 작업열에서 네 정책을 비교했다. A에서 시작해 4천만 개씩 4회 처리하면 A 유지가, 3천만 개씩 10회 처리하면 즉시 B가 중앙값 기준으로 빨랐다.
+links:
+  - label: "12월 28일 종합 분석"
+    url: "./reports/2026-12-28/"
+  - label: "같은 입력의 비교 자료"
+    url: "./reports/2026-12-28/traces.csv"
