@@ -1,5 +1,6 @@
 ---
 layout: report
+fit_tables: true
 title: 회로 교체를 미루면 얼마나 늦어질까
 ---
 

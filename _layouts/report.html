@@ -23,6 +23,13 @@
     blockquote { margin: 1.4em 0; padding: .1em 1em; border-left: 3px solid var(--link); background: var(--band); }
     li { margin-bottom: .65em; }
     code { color: var(--sub); }
+    {% if page.fit_tables %}
+    @media (max-width: 520px) {
+      article table { display: table; width: 100%; font-size: .86rem; line-height: 1.5; }
+      article th, article td { white-space: normal; overflow-wrap: normal; padding: 8px 4px; }
+      article th { text-wrap: balance; }
+    }
+    {% endif %}
   </style>
 </head>
 <body>
