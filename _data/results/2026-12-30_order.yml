@@ -1,0 +1,23 @@
+name: "회로 교체 시점과 전송 순서 · 3회차까지"
+date: 2026-12-30
+design: "order_and_waits"
+board: "Mizar-Z7 R12 (xc7z020clg400-1)"
+status: running
+tags: [board, paired, interim]
+metrics:
+  verified_trials: 492
+  completed_visits: 3
+  planned_visits: 24
+  paired_days: 1
+  matched_groups: 48
+  grouped_wins: 48
+  grouped_gain_pct: 12.0544
+notes: |
+  12월 30일 오전 기준. 회로 교체 156회, 명령 묶음 192회, 음성 전송 144회다. 모의 응답 192회와 예비 실험은 제외했다. 묶음 승수와 절감률은 실물 개별 요청 대 전체 묶음 48쌍만 비교했다. 날짜별 판정은 12일이 모두 갖춰질 때까지 보류한다.
+links:
+  - label: "12월 30일 중간 보고서"
+    url: "./reports/2026-12-30/"
+  - label: "보고서 PDF"
+    url: "./reports/2026-12-30/report.pdf"
+  - label: "회차별 비교"
+    url: "./reports/2026-12-30/visits.csv"

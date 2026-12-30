@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 268" role="img" aria-labelledby="t d">
+<title id="t">첫 작업이 클수록 누적 방식이 더 오래 걸렸다</title>
+<desc id="d">12월 29일. 막대는 시간 대신 원소 수에 비례한다. 작은 작업 먼저는 즉시 B보다 1.203초 더 걸렸다. 큰 작업 먼저는 3.319초 더 걸렸다.</desc>
+<rect width="640" height="268" rx="16" fill="#eff4f6"/>
+<g font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="21" font-weight="600" fill="#102e42">
+  <text x="24" y="37">누적 방식의 처리 순서</text>
+  <text x="616" y="37" text-anchor="end">즉시 B 대비 지연</text>
+  <rect x="24" y="56" width="117" height="54" rx="5" fill="#9c471e"/>
+  <rect x="145" y="56" width="306" height="54" rx="5" fill="#116261"/>
+  <rect x="24" y="130" width="306" height="54" rx="5" fill="#9c471e"/>
+  <rect x="334" y="130" width="117" height="54" rx="5" fill="#116261"/>
+  <g fill="white" text-anchor="middle" font-size="20">
+    <text x="82.5" y="90">A  8,300만</text>
+    <text x="298" y="90">B  2억 1,700만</text>
+    <text x="177" y="164">A  2억 1,700만</text>
+    <text x="392.5" y="164">B  8,300만</text>
+  </g>
+  <g font-size="28" text-anchor="end" font-weight="700">
+    <text x="616" y="93">+1.203초</text>
+    <text x="616" y="167">+3.319초</text>
+  </g>
+  <path d="M24 206 H616" stroke="#b9cbd2" stroke-width="1.4"/>
+  <text x="24" y="242" font-size="19" fill="#39576a">막대 길이 = 처리한 원소 수</text>
+  <text x="616" text-anchor="end" y="243" font-size="24" fill="#903d1a">지연 차이  2.116초</text>
+</g></svg>

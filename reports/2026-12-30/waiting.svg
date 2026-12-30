@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-labelledby="t d">
+<title id="t">명령을 묶었을 때 줄어든 시간</title>
+<desc id="d">12월 29일 원소 2억 6천만 개, 4레인. 파일 확인 간격을 양쪽 모두 1밀리초에서 10밀리초로 바꾸면 실물의 묶음 절감은 305에서 559밀리초로, 모의 응답은 248에서 421밀리초로 늘었다.</desc>
+<rect width="640" height="270" rx="16" fill="#eff4f6"/>
+<g font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="20" font-weight="600" fill="#102e42">
+  <text x="24" y="36">확인 간격</text>
+  <rect x="205" y="19" width="22" height="19" rx="3" fill="#116261"/>
+  <text x="237" y="36">실물</text>
+  <rect x="322" y="19" width="22" height="19" rx="3" fill="#526b91"/>
+  <text x="354" y="36">모의 응답</text>
+  <text x="616" y="36" text-anchor="end">단위 ms</text>
+  <path stroke="#b9cbd2" d="M24 55H616 M24 157H616"/>
+  <text x="24" y="114" font-size="23">1ms</text>
+  <text x="24" y="216" font-size="23">10ms</text>
+  <path d="M122 70h228.824v31H122z M122 172h419.543v31H122z" fill="#116261"/>
+  <path d="M122 108h186.330v31H122z M122 210h315.425v31H122z" fill="#526b91"/>
+  <g font-size="22" font-weight="700">
+    <text x="363" y="94">305</text><text x="320" y="132">248</text>
+    <text x="554" y="196">559</text><text x="450" y="234">421</text>
+  </g>
+</g></svg>
